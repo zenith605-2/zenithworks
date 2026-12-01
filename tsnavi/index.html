@@ -56,7 +56,7 @@
   #alertBox.on #pill{display:block}
   body.over #pill{animation:blink .55s steps(2,jump-none) infinite}
   #tag{display:none;background:#ffc81e;color:#111;font-size:16px;font-weight:800;border-radius:7px;padding:2px 9px;min-width:70px;text-align:center;box-shadow:0 3px 10px #0004;margin-top:-4px}
-  #alertBox.on #tag{display:block}
+  #alertBox.on #tag{display:block}#kidZ{display:none;width:70px;height:auto;margin-top:2px;filter:drop-shadow(0 3px 5px #0007)}#alertBox.on.kz #kidZ{display:block}
   #tag .src{display:block;font-style:normal;font-size:12px;font-weight:800;background:#6b3fd6;color:#fff;border-radius:5px;margin:3px -5px 0;padding:1px 4px;white-space:nowrap}
 #oddBtn{display:none;margin-top:2px;font-size:16px;font-weight:800;padding:9px 16px;border-radius:20px;border:2px solid #fff;background:#111d;color:#fff;pointer-events:auto}
 #alertBox.on #oddBtn{display:block}
@@ -500,7 +500,7 @@ body.hpon #turn{display:none!important}body.hpon #hpBox{margin-top:0}
     <svg id="sgSig" viewBox="0 0 60 100"><rect x="10" y="4" width="40" height="92" rx="10" fill="#222" stroke="#fff" stroke-width="4"/><circle cx="30" cy="25" r="10" fill="#ff3030"/><circle cx="30" cy="50" r="10" fill="#ffc400"/><circle cx="30" cy="75" r="10" fill="#22c55e"/></svg>
   </div>
   <div id="pill">-</div>
-  <div id="tag"></div><button id="oddBtn" type="button">이상해요</button>
+  <div id="tag"></div><img id="kidZ" src="img/sg_kid.png?v=2" alt=""><button id="oddBtn" type="button">이상해요</button>
   <div id="secBar" style="display:none"><span></span><i><u></u></i></div>
 </div>
 
@@ -1897,7 +1897,7 @@ function incInfo(la,lo,h,now){var it=null,d=0;
   else if(h!=null){INC.forEach(function(q){var dd=dist(la,lo,q[0],q[1]);if(dd>1500||(it&&dd>=d))return;var df=adiff(h,brg(la,lo,q[0],q[1]));if(Math.abs(df)>25||Math.abs(dd*Math.sin(df*D2R))>40)return;it=q;d=dd})}
   if(!it)return null;var k=it[0]+','+it[1];if(d<1000&&!incAnn[k]){incAnn[k]=now;beep(520,0.18,2,CFG.volW)}
   return'<b>'+(d>30?fmtD(d)+' 앞 ':'')+(it[2]||'돌발')+(it[3]&&it[3]!==it[2]?' · '+it[3]:'')+'</b><small></small>'+'\u0000'+it[4]}
-function camTag(c){if(c._q)return'신고 카메라';if(c[4]===1)return'구간단속 시작';if(c[4]===2)return'구간단속 끝';if(c[5]===2)return'어린이보호';if(c[3]==='R')return'신호단속';if(c[3]==='X')return'신호과속';return'과속단속'}
+function camTag(c,nk){if(c._q)return'신고 카메라';if(c[4]===1)return'구간단속 시작';if(c[4]===2)return'구간단속 끝';if(c[5]===2&&!nk)return'어린이보호';if(c[3]==='R')return'신호단속';if(c[3]==='X')return'신호과속';return'과속단속'}
 var bInfoH='';
 $('bMid').addEventListener('click',function(){if(!NAV)$('navBtn').onclick()});
 function tickBody(){
@@ -1960,7 +1960,7 @@ function tickBody(){
   if(section&&NAV&&section.end!=null&&NAV.s>section.end+50){section=null;secEndAt=[la,lo];sayParts(['sec_end'],false,'구간단속이 끝났습니다',880,1)}
   if(section){var sdt2=section.lt?Math.min(3,Math.max(0,(now-section.lt)/1000)):0;section.lt=now;section.m+=v*sdt2; /* 거리 = 속도×시간 (위치 흔들림으로 평균이 높게 나오던 것) */section.lastLa=la;section.lastLo=lo;avg=section.m/Math.max(1,(now-section.t)/1000)*3.6;if(Math.round(avg)>section.lim+CFG.tol)over=true;if(section.m>30000)section=null}
   if(target&&target.d<alertD+30){var c=target.c,d=dist(la,lo,c[0],c[1]);target.d=Math.min(target.d,d);
-    setAlert('on'+(c[3]==='R'?' sig':'')+(c[3]==='X'?' sx':'')+(c[5]===2?' child':'')+(c[4]>0?' sec':''),c[2]||'',(head!=null&&Math.abs(adiff(head,brg(la,lo,c[0],c[1])))>90)?'지금':fmtD(d),camTag(c),c._i?(c._mb?'이동식 · 아이나비':'아이나비'):(c._im?'아이나비 위치':''));
+    setAlert('on'+(c[3]==='R'?' sig':'')+(c[3]==='X'?' sx':'')+(c[5]===2?' kz':'')/* 12/01 실차 '어린이보호구역이랑 과속카메라 네이버 참고': 어린이 카메라도 보통 카메라처럼 둥근 표지·거리·종류(과속단속)로, 어린이보호 세모 표지는 그 아래 따로 (11/23 세모 한 덩어리 → 교체) */+(c[4]>0?' sec':''),c[2]||'',(head!=null&&Math.abs(adiff(head,brg(la,lo,c[0],c[1])))>90)?'지금':fmtD(d),camTag(c,1),c._i?(c._mb?'이동식 · 아이나비':'아이나비'):(c._im?'아이나비 위치':''));
     zone=c[5]>0&&d<alertD;
     if(d<alertD&&!announced[target.id]){announced[target.id]=1;if(TRIP)TRIP.alerts++;var r=Math.round(d/50)*50;
       sayParts([c[5]===2?'child':null,'d'+dk(d),(c[2]&&c[2]%10===0&&c[2]>=20&&c[2]<=120)?'lim'+c[2]:null,c[4]===1?'sec_start':(c[3]==='R'?'cam_sig':c[3]==='X'?'cam_sx':'cam_s')],false,(c[5]===2?'어린이보호구역, ':'')+'전방 '+r+'미터, '+(c[2]?'제한속도 '+c[2]+', ':'')+(c[4]===1?'구간단속 시작입니다':'단속 카메라입니다'),880,2)}
