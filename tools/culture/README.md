@@ -6,7 +6,7 @@
 - 공개 모드(기본): 강좌명·일정·가격·접수상태만 싣고 사진·소개글은 원문 링크로 보낸다.
 - 개인용 로컬 실행(사진·소개 포함): `PUBLIC=0 OUT_DIR=/tmp/class python3 tools/culture/crawl.py`
 - 한 곳이 실패하면 그곳은 직전 데이터를 유지하고 워크플로가 실패로 끝난다(깃허브 알림 메일).
-- 이마트 API 키: 사이트 JS에서 자동 탐색. 실패하면 저장소 Secrets에 `EMART_API_KEY` 추가.
+- 이마트 API 키: `asset-manifest.json` → `main.*.chunk.js`에서 자동 탐색. 실패하면 `EMART_API_KEY` 환경변수.
 - 지점·범위 설정은 `crawl.py` 맨 위.
 
 | 곳 | 방식 |
@@ -18,10 +18,10 @@
 
 모두 비공식 내부 API라 사이트 개편 시 깨질 수 있다.
 
-## 신세계는 맥에서
+## 신세계·이마트는 맥에서
 
-신세계 아카데미(sacademy.shinsegae.com)는 GitHub Actions(해외 IP)에서 접속이 타임아웃된다.
-그래서 워크플로는 `SITES=AK,HD,EM`만 돌고, 신세계는 맥에서 `mac_update.sh`로 갱신해 푸시한다.
+GitHub Actions(해외 IP)에서 신세계 아카데미는 접속 타임아웃, 이마트 문화센터는 403으로 막힌다(2026-12-02 시험).
+그래서 워크플로는 `SITES=AK,HD`만 돌고, 신세계·이마트는 맥에서 `mac_update.sh`로 갱신해 푸시한다.
 페이지 상단에 신세계 데이터 날짜가 다르면 "(단, 신세계 12/01 기준)"처럼 표시된다.
 
 ```bash
