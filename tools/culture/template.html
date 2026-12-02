@@ -49,7 +49,25 @@ h1 em{font-style:normal;color:var(--acc-ink)}
 .step input{width:52px;border:0;background:none;text-align:right;font-weight:800;font-size:26px;color:var(--ink);padding:0}
 .step input::-webkit-inner-spin-button{appearance:none}
 .step span{font-size:15px;font-weight:600;color:var(--mute)}
-.agerow[hidden]{display:none}
+.agerow[hidden],.kidrow[hidden]{display:none}
+.kidrow{margin-top:12px}
+.kids{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.kidc{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:8px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;text-align:left}
+.kidc b{font-size:15px}.kidc span{font-size:12px;color:var(--mute)}
+.kidc[aria-pressed=true]{background:var(--acc-soft);border-color:var(--acc)}.kidc[aria-pressed=true] b{color:var(--acc-ink)}
+.kidedit{border:0;background:none;color:var(--mute);font-size:13px;font-weight:600;cursor:pointer;padding:8px 4px;margin-left:auto}
+.both{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;font-weight:600}
+.both input{width:18px;height:18px;accent-color:var(--acc)}
+.kidsset{padding:10px 0;border-bottom:1px solid var(--line)}
+.kidsset>b{display:block;font-size:15px}.kidsset>small{display:block;color:var(--mute);font-size:12px;margin-bottom:8px}
+.kidline{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.kidline .kn{width:72px;height:40px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:0 8px;font-size:15px}
+.kidline input[type=month]{flex:1;height:40px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:0 6px;font-size:15px}
+.kidline .ka{width:52px;font-size:13px;color:var(--mute);text-align:right}
+.kidline button{width:32px;height:32px;border:0;background:none;color:var(--mute);cursor:pointer}
+.rkid{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}.rkid .chip{height:34px;font-size:14px}
+.kidtag{color:var(--acc-ink)}
+.kidreg{display:block;border:0;background:none;padding:6px 0 0;color:var(--acc-ink);font-size:12px;font-weight:700;cursor:pointer}
 /* 고정 필터 */
 .bar{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:10px 0 8px;margin-top:10px}
 .bar.stuck{box-shadow:0 6px 12px -10px rgb(80 50 20/.4)}
@@ -311,8 +329,9 @@ main{padding-bottom:64px}
     <button role="tab" id="tabK" aria-selected="true">👶 아이 수업</button>
     <button role="tab" id="tabA" aria-selected="false">🙋‍♀️ 엄마 수업</button>
   </div>
+  <div class="kidrow" id="kidrow" hidden></div>
   <div class="agerow" id="agerow">
-    <span class="lb">우리 아이<small id="ageY"></small></span>
+    <span class="lb">우리 아이<small id="ageY"></small><button class="kidreg" id="kidReg">아이 등록 ›</button></span>
     <span class="step"><button id="am" aria-label="한 달 빼기">−</button><label><input id="age" type="number" inputmode="numeric" min="0" max="160" aria-label="아이 개월수"><span>개월</span></label><button id="ap" aria-label="한 달 더하기">+</button></span>
   </div>
 </div></div>
@@ -347,7 +366,7 @@ main{padding-bottom:64px}
 </div></dialog>
 <dialog id="rdlg" aria-labelledby="rdlgT"><div class="sh">
   <div class="shh"><h2 id="rdlgT">결제한 강좌 추가</h2><button class="x" id="rX" aria-label="닫기">✕</button></div>
-  <div style="padding:0 16px 8px"><input class="q" id="rQ" type="search" placeholder="강좌 이름으로 찾기 (예: 발레)" aria-label="강좌 이름" style="width:100%"><p class="near-h" id="rH" style="padding:6px 2px 0"></p></div>
+  <div style="padding:0 16px 8px"><input class="q" id="rQ" type="search" placeholder="강좌 이름으로 찾기 (예: 발레)" aria-label="강좌 이름" style="width:100%"><p class="near-h" id="rH" style="padding:6px 2px 0"></p><div class="rkid" id="rKid"></div></div>
   <div class="shb" id="rB"></div>
 </div></dialog>
 <dialog id="kdlg" aria-labelledby="kdlgT"><div class="sh">
@@ -418,8 +437,14 @@ const SIDOS=[...new Set(IDX.stores.map(s=>s.sido||'기타'))].sort((a,b)=>IDX.st
 // 설정: 아이 생년월을 넣어 두면 개월수가 저절로 맞는다
 const SET=Object.assign({birth:'',okOnly:true,who:'k'},get('cc-set',{}));
 const ageFromBirth=b=>{if(!b)return null;const[y,m]=b.split('-').map(Number);return Math.max(0,monthsBorn(y,m,1))};
+// 아이 여러 명: [{name, birth:'YYYY-MM'}]. 옛 설정(아이 생년월 하나)은 '첫째'로 옮긴다
+let KIDS=get('cc-kids',null);if(!KIDS){KIDS=SET.birth?[{name:'첫째',birth:SET.birth}]:[];put('cc-kids',KIDS)}
+const saveKids=()=>put('cc-kids',KIDS);
+const ORD=['첫째','둘째','셋째','넷째','다섯째'];
+const kidAge=k=>ageFromBirth(k.birth);
+const ageWord=a=>a>=12?`만 ${Math.floor(a/12)}세${a%12?` ${a%12}개월`:''}`:'돌 전';
 const S={sel:(get('cc-stores',null)||[]).filter(id=>STORES[id]),loc:get('cc-loc',null),
-  who:get('cc-who',SET.who),age:ageFromBirth(SET.birth)??get('cc-age',36),cat:'all',days:new Set(),tm:new Set(),kinds:new Set(),soon:false,on:new Set(get('cc-on',null)??get('cc-stores',[])),ok:get('cc-ok',SET.okOnly),sort:null,q:'',shown:40,view:'find'};
+  who:get('cc-who',SET.who),age:ageFromBirth(SET.birth)??get('cc-age',36),cat:'all',days:new Set(),tm:new Set(),kinds:new Set(),soon:false,on:new Set(get('cc-on',null)??get('cc-stores',[])),kidSel:new Set((get('cc-kidsel',null)??[0]).filter(i=>i<KIDS.length)),both:false,ok:get('cc-ok',SET.okOnly),sort:null,q:'',shown:40,view:'find'};
 const CACHE={};
 async function load(ids){
   await Promise.all(ids.filter(id=>!CACHE[id]).map(async id=>{
@@ -448,12 +473,20 @@ const KINDS=[['reg','정규 6회~'],['short','단기 2~5회'],['one','하루 특
 const dday=c=>c.noPer?null:Math.round((c.start-today)/864e5);
 const isSoon=c=>{const d=dday(c);return d!=null&&d>=0&&d<=7};
 const kindPass=c=>(!S.kinds.size||S.kinds.has(kindOf(c)))&&(!S.soon||isSoon(c));
-function setTab(){$('tabK').setAttribute('aria-selected',S.who==='k');$('tabA').setAttribute('aria-selected',S.who==='a');$('agerow').hidden=S.who!=='k'}
+function setTab(){$('tabK').setAttribute('aria-selected',S.who==='k');$('tabA').setAttribute('aria-selected',S.who==='a');
+  const many=KIDS.length>0;$('agerow').hidden=S.who!=='k'||many;$('kidrow').hidden=S.who!=='k'||!many;
+  if(many&&S.who==='k'){if(!S.kidSel.size)S.kidSel.add(0);
+    $('kidrow').innerHTML=`<div class="kids">${KIDS.map((k,i)=>`<button class="kidc" data-kid="${i}" aria-pressed="${S.kidSel.has(i)}"><b>${esc(k.name||ORD[i]||'아이')}</b><span>${kidAge(k)}개월 · ${ageWord(kidAge(k))}</span></button>`).join('')}
+      <button class="kidedit" id="kidEdit">아이 편집</button></div>
+      ${S.kidSel.size>1?`<label class="both"><input type="checkbox" id="bothT"${S.both?' checked':''}> 함께 들을 수 있는 수업만</label>`:''}`}}
+const fitNames=c=>!KIDS.length||!c.age?'':[...S.kidSel].filter(i=>{const a=kidAge(KIDS[i]);return a>=c.age[0]&&a<=c.age[1]}).map(i=>KIDS[i].name||ORD[i]).join('·');
 function catPass(c){return!SHOW_CATS||S.cat==='all'||c.cat===S.cat}
 function whoPass(c){
   if(S.who==='a')return c.aud==='a';
   if(c.aud==='a')return false;
-  return!c.age||(S.age>=c.age[0]&&S.age<=c.age[1]);
+  if(!c.age)return true;
+  if(KIDS.length){const sel=[...S.kidSel];if(!sel.length)return true;const fit=sel.map(i=>{const a=kidAge(KIDS[i]);return a>=c.age[0]&&a<=c.age[1]});return S.both?fit.every(Boolean):fit.some(Boolean)}
+  return S.age>=c.age[0]&&S.age<=c.age[1];
 }
 // ── 찜·등록·비교 (이 기기에만 저장) ──
 let WISH=get('cc-cart',{}),REG=get('cc-reg',{});let FAVST=get('cc-favst',[]).filter(id=>STORES[id]);
@@ -525,7 +558,7 @@ function card(c){
   <div class="l1"><span class="dot" style="background:var(--${st.c})"></span><span class="br">${CH[st.c]} ${esc(st.n)}</span>${c.isNew?'<span class="new">새로 열림</span>':''}${soon?`<span class="dday">${dd===0?'오늘 시작':'D-'+dd}</span>`:''}<span class="st ${c.sc}">${ST_LABEL[c.sc]}</span></div>
   <a class="hit" href="${url}" target="_blank" rel="noopener">
   <h3 class="tt" title="${esc(c.t)}">${c.pre?`<span class="pre-t">${esc(c.pre)}</span>`:''}${esc(c.name)}<span class="tchev" aria-hidden="true"> ›</span></h3>
-  <div class="l3"><span class="pill when">${esc(when)}</span>${kd!=='reg'?`<span class="pill kind">${kd==='one'?'하루 특강':'단기'}</span>`:''}<span class="pill">${period}</span>${S.who==='k'&&c.age?`<span class="pill age">${ageText(c.age)}</span>`:''}
+  <div class="l3"><span class="pill when">${esc(when)}</span>${kd!=='reg'?`<span class="pill kind">${kd==='one'?'하루 특강':'단기'}</span>`:''}<span class="pill">${period}</span>${S.who==='k'&&c.age?`<span class="pill age">${ageText(c.age)}${KIDS.length>1&&fitNames(c)?` · ${esc(fitNames(c))}`:''}</span>`:''}
   <span class="fee">${c.fee?c.fee.toLocaleString()+'원':'무료'}${!one&&c.fee?`<small>회당 ${Math.round(c.fee/c.n).toLocaleString()}원</small>`:''}</span></div></a>
   <div class="l4"><label class="cmpb"><input type="checkbox" data-cmp="${esc(key)}"${k?' checked':''}> 비교</label>
   <button class="likeb" data-ck="${esc(key)}" aria-pressed="${w}" aria-label="찜${wishCnt(key)?`, ${wishCnt(key)}명이 찜했어요`:''}">${likeTxt(key,w)}</button></div></article>`;
@@ -564,7 +597,7 @@ async function render(keep){
     near:(a,b)=>dd(a)-dd(b)||a.start-b.start||a.time.localeCompare(b.time),
     price:(a,b)=>per1(a)-per1(b),fav:(a,b)=>wishCnt(ckey(b))-wishCnt(ckey(a))||a.start-b.start,time:(a,b)=>DAYS.indexOf(a.day[0])-DAYS.indexOf(b.day[0])||a.time.localeCompare(b.time)};
   L.sort(by[sort]);
-  const head=`<div class="sumrow"><span><strong>${L.length.toLocaleString()}</strong>개 수업${S.who==='k'?` · ${S.age}개월`:''}</span><span class="r">
+  const head=`<div class="sumrow"><span><strong>${L.length.toLocaleString()}</strong>개 수업${S.who==='k'?(KIDS.length?` · ${esc([...S.kidSel].map(i=>KIDS[i].name||ORD[i]).join(S.both?'+':'·'))}`:` · ${S.age}개월`):''}</span><span class="r">
     <button class="tg" id="okT" aria-pressed="${S.ok}">${S.ok?'✓ ':''}신청 가능만</button>
     <select class="tg" id="sortT" aria-label="정렬">${S.loc?`<option value="near"${sort==='near'?' selected':''}>가까운 순</option>`:''}<option value="start"${sort==='start'?' selected':''}>개강 빠른 순</option><option value="time"${sort==='time'?' selected':''}>요일·시간 순</option><option value="price"${sort==='price'?' selected':''}>회당 싼 순</option>${WC?`<option value="fav"${sort==='fav'?' selected':''}>찜 많은 순</option>`:''}</select></span></div>`;
   $('main').innerHTML=head+(L.length?`<div class="list">${L.slice(0,S.shown).map(card).join('')}</div>${L.length>S.shown?`<button class="more" id="more">수업 더 보기 (${(L.length-S.shown).toLocaleString()}개 남음)</button>`:''}`
@@ -673,10 +706,9 @@ function myView(){
   const marks={};cur.concat(past).forEach(([k,v],i)=>sessions(v,y,m).forEach(d=>{(marks[d]=marks[d]||[]).push(i%6)}));
   const cells=Array(first).fill('<span></span>').concat(Array.from({length:last},(_,i)=>{const d=i+1;const isT=y===today.getFullYear()&&m===today.getMonth()&&d===today.getDate();
     return`<span class="${isT?'today':''}${marks[d]?' has':''}">${d}${marks[d]?`<i>${marks[d].slice(0,3).map(c=>`<em class="c${c}"></em>`).join('')}</i>`:''}</span>`})).join('');
-  const regItem=([k,v],i,isPast)=>{const st=STORES[v.s]||{c:'',n:v.s};return`<div class="ci"><div class="cn"><small><span class="dot c${i%6}b"></span> ${CH[st.c]||''} ${esc(st.n)}</small>${esc(v.name)}</div>
+  const regItem=([k,v],i,isPast)=>{const st=STORES[v.s]||{c:'',n:v.s};return`<div class="ci"><div class="cn"><small><span class="dot c${i%6}b"></span> ${CH[st.c]||''} ${esc(st.n)}${v.kid?` · <b class="kidtag">${esc(v.kid)}</b>`:''}</small>${esc(v.name)}</div>
     <div class="cm"><span class="pill when">${esc(v.when)}</span><span class="pill">${esc(v.per)}</span><b>${feeTxt(v)}</b></div>
     <div class="ca"><button data-unreg="${esc(k)}">${isPast?'기록 지우기':'등록 취소'}</button><a href="${esc(v.url)}" target="_blank" rel="noopener">상세 ›</a></div></div>`};
-  const bm=SET.birth;
   const login=!AUTH?`<div class="box login"><div><b>로그인</b><p>카카오 로그인을 붙이는 중이에요. <em>준비 중</em></p></div><button class="tg" disabled>로그인</button></div>`
     :!AUTH_READY?`<div class="box login"><div><b>로그인 확인 중…</b></div></div>`
     :USER?`<div class="box login"><div><b>${esc(nick())}님</b><p>카카오로 로그인했어요. 등록한 강좌가 어느 기기에서든 보여요.</p></div><button class="tg" id="logout">로그아웃</button></div>`
@@ -695,7 +727,9 @@ function myView(){
   ${past.length?past.map((x,i)=>regItem(x,cur.length+i,true)).join(''):'<p class="hint">끝난 강좌가 여기로 옮겨져요.</p>'}`}
   <h3 class="sec">⚙️ 설정</h3>
   <div class="box set">
-    <label><span>아이 생년월<small>넣어 두면 개월수가 저절로 맞춰져요</small></span><input type="month" id="sBirth" value="${esc(bm)}" max="${iso(today).slice(0,7)}"></label>
+    <div class="kidsset" id="kidsBox"><b>우리 아이</b><small>생년월을 넣어 두면 개월수가 저절로 맞춰져요. 둘 이상이면 아이마다 넣어 주세요.</small>
+    ${KIDS.map((k,i)=>`<div class="kidline"><input class="kn" data-kname="${i}" value="${esc(k.name||ORD[i]||'')}" placeholder="${ORD[i]||'아이'}" maxlength="8" aria-label="아이 이름"><input type="month" data-kbirth="${i}" value="${esc(k.birth||'')}" max="${iso(today).slice(0,7)}" aria-label="생년월"><span class="ka">${k.birth?kidAge(k)+'개월':''}</span><button data-kdel="${i}" aria-label="삭제">✕</button></div>`).join('')}
+    <button class="tg" id="kidAdd">＋ 아이 추가</button></div>
     <label><span>처음 볼 탭</span><select id="sWho"><option value="k"${SET.who==='k'?' selected':''}>아이 수업</option><option value="a"${SET.who==='a'?' selected':''}>엄마 수업</option></select></label>
     <label><span>신청 가능한 수업만 보기</span><input type="checkbox" id="sOk"${SET.okOnly?' checked':''}></label>
     <button class="big sec" id="sReset">찜·등록 기록 모두 지우기</button>
@@ -706,20 +740,25 @@ $('vMy').addEventListener('click',e=>{
   if(e.target.id==='calN'){calM=new Date(calM.getFullYear(),calM.getMonth()+1,1);myView();return}
   const u=e.target.closest('[data-unreg]');if(u){delReg(u.dataset.unreg).then(myView);return}
   if(e.target.id==='addReg'){openRegAdd();return}
+  if(e.target.id==='kidAdd'){if(KIDS.length>=5)return;KIDS.push({name:ORD[KIDS.length]||'아이',birth:''});saveKids();myView();return}
+  const kd=e.target.closest('[data-kdel]');if(kd){const i=+kd.dataset.kdel;if(!confirm(`${KIDS[i].name||'이 아이'} 정보를 지울까요?`))return;KIDS.splice(i,1);saveKids();S.kidSel=new Set([0].filter(x=>x<KIDS.length));put('cc-kidsel',[...S.kidSel]);myView();return}
   if(e.target.id==='login'){SB&&SB.auth.signInWithOAuth({provider:'kakao',options:{redirectTo:location.origin+location.pathname+'#my'}});return}
   if(e.target.id==='logout'){SB&&SB.auth.signOut().then(()=>onUser(null));return}
   if(e.target.id==='sReset'&&confirm(USER?'이 기기의 찜 기록을 지울까요? (등록한 강좌는 서버에 남아요)':'찜한 강좌와 등록한 강좌 기록을 모두 지울까요?')){Object.keys(WISH).forEach(k=>sendWish(k,false));WISH={};saveWish();if(!USER){REG={};saveReg()}myView()}
 });
 $('vMy').addEventListener('change',e=>{
-  if(e.target.id==='sBirth'){SET.birth=e.target.value;const a=ageFromBirth(SET.birth);if(a!=null){S.age=a;put('cc-age',a)}}
+  if(e.target.dataset.kbirth!=null){KIDS[+e.target.dataset.kbirth].birth=e.target.value;saveKids();myView()}
+  if(e.target.dataset.kname!=null){KIDS[+e.target.dataset.kname].name=e.target.value.trim();saveKids()}
   if(e.target.id==='sWho'){SET.who=e.target.value;S.who=SET.who;put('cc-who',S.who)}
   if(e.target.id==='sOk'){SET.okOnly=e.target.checked;S.ok=SET.okOnly;put('cc-ok',S.ok)}
   put('cc-set',SET);toast('저장했어요');
 });
 // ── 결제한 강좌 추가: 고른 지점 강좌를 이름으로 찾아 넣는다 (찜과 별개) ──
-async function openRegAdd(){
+let regKid=0;
+async function openRegAdd(){regKid=Math.min(regKid,Math.max(0,KIDS.length-1));
   if(needLogin()){toast('등록한 강좌는 카카오 로그인 후 쓸 수 있어요');return}
   $('rQ').value='';$('rB').innerHTML='';
+  $('rKid').innerHTML=KIDS.length>1?`<span class="lbl">누구 수업?</span>${KIDS.map((k,i)=>`<button class="chip" data-rkid="${i}" aria-pressed="${i===regKid}">${esc(k.name||ORD[i])}</button>`).join('')}`:'';
   $('rH').textContent=S.sel.length?`지점 찾기에서 고른 ${S.sel.length}곳의 강좌에서 찾아요.`:'먼저 지점 찾기에서 다니는 지점을 골라 주세요.';
   $('rdlg').showModal();if(S.sel.length){await load(S.sel)}$('rQ').focus();
 }
@@ -732,10 +771,11 @@ function regSearch(){
     :`<p class="hint" style="padding:0 16px">찾는 강좌가 없어요. 지점 찾기에서 그 지점을 골랐는지 확인해 주세요.</p>`;
 }
 let rqt;$('rQ').addEventListener('input',()=>{clearTimeout(rqt);rqt=setTimeout(regSearch,200)});
+$('rKid').addEventListener('click',e=>{const b=e.target.closest('[data-rkid]');if(!b)return;regKid=+b.dataset.rkid;$('rKid').querySelectorAll('[data-rkid]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
 $('rX').onclick=()=>$('rdlg').close();
 $('rdlg').addEventListener('close',()=>{if(S.view==='my')myView()});
 $('rB').addEventListener('click',async e=>{const b=e.target.closest('[data-radd]');if(!b)return;const k=b.dataset.radd;
-  if(await addReg(k,snap(SEEN[k]))){b.textContent='추가됨';b.disabled=true;toast('등록한 강좌에 넣었어요')}});
+  if(await addReg(k,{...snap(SEEN[k]),kid:KIDS.length>1?(KIDS[regKid].name||ORD[regKid]):''})){b.textContent='추가됨';b.disabled=true;toast('등록한 강좌에 넣었어요')}});
 // ── 화면 전환 ──
 function setView(v){
   S.view=v;document.body.dataset.view=v;
@@ -769,6 +809,11 @@ let qt;$('q').addEventListener('input',e=>{clearTimeout(qt);qt=setTimeout(()=>{S
 const setAge=v=>{S.age=Math.max(0,Math.min(160,v|0));put('cc-age',S.age);render()};
 $('age').addEventListener('change',e=>setAge(+e.target.value));
 $('am').onclick=()=>setAge(S.age-1);$('ap').onclick=()=>setAge(S.age+1);
+$('kidrow').addEventListener('click',e=>{
+  const k=e.target.closest('[data-kid]');if(k){const i=+k.dataset.kid;S.kidSel.has(i)?S.kidSel.delete(i):S.kidSel.add(i);if(!S.kidSel.size)S.kidSel.add(i);put('cc-kidsel',[...S.kidSel]);render();return}
+  if(e.target.id==='kidEdit'){setView('my');setTimeout(()=>{const el=$('kidsBox');el&&el.scrollIntoView({block:'center'})},50)}});
+$('kidReg').onclick=()=>{if(!KIDS.length){KIDS.push({name:'첫째',birth:''});saveKids()}setView('my');setTimeout(()=>{const el=$('kidsBox');el&&el.scrollIntoView({block:'center'})},50)};
+$('kidrow').addEventListener('change',e=>{if(e.target.id==='bothT'){S.both=e.target.checked;render()}});
 $('tabK').onclick=()=>{S.who='k';put('cc-who','k');render()};
 $('tabA').onclick=()=>{S.who='a';put('cc-who','a');render()};
 // 끝까지 넘기면 흐림 없앰
