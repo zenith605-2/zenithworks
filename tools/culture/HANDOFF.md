@@ -40,6 +40,12 @@
 - 남은 설정: 카카오 개발자 앱(카카오 로그인 ON, Redirect `https://chgodrjjalsrgyxuwjyq.supabase.co/auth/v1/callback`, Client Secret),
   Supabase Auth > Kakao(REST 키·Secret, 이메일 없는 사용자 허용), URL Configuration 에 `https://zenithworks.app/class/**`, SQL 실행, anon 키 넣기
 
+## 탭·나이 규칙 (12/03 사용자)
+
+- 탭은 "아이 수업 / 성인 수업". 등록한 아이가 있으면 아이 수업이 앞·먼저, 없으면 성인 수업이 앞·먼저 (설정 "처음 볼 탭" 없앰)
+- 아이 나이 조회는 지금 개월수 ~ +3개월(AHEAD). 학기가 보통 3개월이라. 아이 상자 아래 한 줄·하단 안내문에 적어 둠
+- 결제한 강좌 "누구 수업?"은 [나] 맨 앞, 아이 없으면 줄 숨김. 이마트 With Mom(402)은 수강료 ×2
+
 ## 디자인 (12/03 시안 D 적용)
 
 - 미색 종이(#F3EFE7) + 테라코타(#9A3B1C) 한 색, 고딕(Pretendard) 하나, 이모지 없음. 머리: 집 아이콘 + "우리 동네 문화센터" + 부제목 두 줄(브랜드 / 지점 수·갱신)
