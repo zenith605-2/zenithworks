@@ -66,7 +66,10 @@ h1 em{font-style:normal;color:var(--acc-ink)}
 .kidline .ka{width:52px;font-size:13px;color:var(--mute);text-align:right}
 .kidline button{width:32px;height:32px;border:0;background:none;color:var(--mute);cursor:pointer}
 .rkid{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}.rkid .chip{height:34px;font-size:14px}
-.agehint{font-size:min(12px,3.1vw);color:var(--mute);margin:8px 0 0;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.agehint{display:flex;align-items:center;gap:4px;font-size:min(12.5px,3.2vw);color:var(--mute);margin:8px 0 0;line-height:1.5;white-space:nowrap}
+.agehint .ahr{overflow:hidden;text-overflow:ellipsis;min-width:0;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}.agehint .ahs{flex:none}
+.agehint .ahd{display:inline-flex;margin-left:auto;flex:none;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.agehint .ahd button{width:34px;height:28px;border:0;background:transparent;font:inherit;font-size:15px;color:var(--ink);cursor:pointer}.agehint .ahd button+button{border-left:1px solid var(--line)}.agehint .ahd button:disabled{color:var(--line)}
 .agehint[hidden]{display:none}
 .kidtag{color:var(--acc-ink)}
 .kidreg{display:block;border:0;background:none;padding:6px 0 0;color:var(--acc-ink);font-size:12px;font-weight:700;cursor:pointer}
@@ -516,7 +519,7 @@ dialog .sido .chip .hrt-s .hrt{fill:var(--heart);stroke:var(--heart)}
     <span class="lb">우리 아이<small id="ageY"></small><button class="kidreg" id="kidReg">아이 등록 ›</button></span>
     <span class="step"><button id="am" aria-label="한 달 빼기">−</button><label><input id="age" type="number" inputmode="numeric" min="0" max="160" aria-label="아이 개월수"><span>개월</span></label><button id="ap" aria-label="한 달 더하기">+</button></span>
   </div>
-  <p class="agehint" id="ageHint"></p>
+  <div class="agehint" id="ageHint"><span class="ahr" id="ageRng"></span><span class="ahs">개월 수업까지</span><span class="ahd"><button id="ahM" aria-label="범위 한 달 줄이기">−</button><button id="ahP" aria-label="범위 한 달 늘리기">+</button></span></div>
 </div></div>
 <div class="bar" id="bar"><div class="wrap">
   <div class="top">
@@ -535,7 +538,7 @@ dialog .sido .chip .hrt-s .hrt{fill:var(--heart);stroke:var(--heart)}
 </section>
 <section id="vWish" class="wrap view" hidden></section>
 <section id="vMy" class="wrap view" hidden></section>
-<div class="wrap"><p class="note">아이 나이는 강좌명에 적힌 범위(○○개월, ○○년생, 만○세)로 판단해요. 학기가 보통 3개월이라 지금 개월수부터 3개월 뒤까지 들을 수 있는 수업을 보여 드려요(예: 7개월이면 7~10개월 수업). 나이가 안 적힌 수업도 함께 보여 드리니 상세 페이지에서 확인해 주세요. 수강료는 사이트 표기 기준이고, 보호자 동반 수업은 2인분 결제일 수 있어요. 사진과 자세한 소개, 신청은 각 문화센터 사이트에서 합니다. 찜·등록한 강좌·설정은 이 기기(브라우저)에만 저장돼요. 매일 아침 자동으로 갱신돼요.<br>각 백화점·마트의 공식 서비스가 아닌 개인이 만든 페이지입니다. 정보가 다르면 원래 사이트가 맞아요.</p></div>
+<div class="wrap"><p class="note">아이 나이는 강좌명에 적힌 범위(○○개월, ○○년생, 만○세)로 판단해요. 나이가 안 적힌 수업도 함께 보여 드리니 상세 페이지에서 확인해 주세요. 수강료는 사이트 표기 기준이고, 보호자 동반 수업은 2인분 결제일 수 있어요. 사진과 자세한 소개, 신청은 각 문화센터 사이트에서 합니다. 찜·등록한 강좌·설정은 이 기기(브라우저)에만 저장돼요. 매일 아침 자동으로 갱신돼요.<br>각 백화점·마트의 공식 서비스가 아닌 개인이 만든 페이지입니다. 정보가 다르면 원래 사이트가 맞아요.</p></div>
 <button class="cmpf" id="cmpF" hidden>비교하기 <b id="cmpN">0</b></button>
 <nav class="tabbar" aria-label="화면">
   <button data-view="find" aria-current="page"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></span>지점 찾기</button>
@@ -659,14 +662,15 @@ const KINDS=[['reg','정규 6회~'],['short','단기 2~5회'],['one','하루 특
 const dday=c=>c.noPer?null:Math.round((c.start-today)/864e5);
 const isSoon=c=>{const d=dday(c);return d!=null&&d>=0&&d<=7};
 const kindPass=c=>(!S.kinds.size||S.kinds.has(kindOf(c)))&&(!S.soon||isSoon(c));
-// 학기가 보통 3개월이라, 지금 개월수부터 3개월 뒤까지 들을 수 있는 수업을 보여 준다
-const AHEAD=3;
+// 지금 개월수부터 몇 달 뒤까지 들을 수 있는 수업을 보여 줄지(기본 3, 화면에서 0~12로 조절)
+let AHEAD=Math.max(0,Math.min(12,get('cc-ahead',3)|0));
 const fitsAge=(a,c)=>c.age[0]<=a+AHEAD&&c.age[1]>=a;
 function setTab(){$('tabK').setAttribute('aria-selected',S.who==='k');$('tabA').setAttribute('aria-selected',S.who==='a');
   $('tabK').style.order=KIDS.length?0:1;$('tabA').style.order=KIDS.length?1:0;
-  const rng=a=>`${a}~${a+AHEAD}개월`;
+  const rng=a=>AHEAD?`${a}~${a+AHEAD}`:`${a}`;
   $('ageHint').hidden=S.who!=='k';
-  $('ageHint').textContent=S.who!=='k'?'':(KIDS.length?[...S.kidSel].map(i=>`${KIDS[i].name||ORD[i]} ${rng(kidAge(KIDS[i]))}`).join(' · '):rng(S.age))+` 수업까지 보여요`+(KIDS.length&&S.kidSel.size>1?'':' (3개월 뒤 나이까지)');
+  $('ageRng').textContent=S.who!=='k'?'':KIDS.length?[...S.kidSel].map(i=>`${KIDS[i].name||ORD[i]} ${rng(kidAge(KIDS[i]))}`).join(' · '):rng(S.age);
+  $('ahM').disabled=AHEAD<=0;$('ahP').disabled=AHEAD>=12;
   const many=KIDS.length>0;$('agerow').hidden=S.who!=='k'||many;$('kidrow').hidden=S.who!=='k'||!many;
   if(many&&S.who==='k'){if(!S.kidSel.size)S.kidSel.add(0);
     $('kidrow').innerHTML=`<div class="kids">${KIDS.map((k,i)=>`<button class="kidc" data-kid="${i}" aria-pressed="${S.kidSel.has(i)}"><b>${esc(k.name||ORD[i]||'아이')}</b><span><em>${kidAge(k)}</em> 개월 · ${ageWord(kidAge(k))}</span></button>`).join('')}
@@ -999,6 +1003,8 @@ $('kinds').addEventListener('click',e=>{const b=e.target.closest('[data-kind]');
 $('picked').addEventListener('click',e=>{const x=e.target.closest('[data-unpick]');if(x){const id=x.dataset.unpick;S.sel=S.sel.filter(v=>v!==id);S.on.delete(id);put('cc-stores',S.sel);put('cc-on',[...S.on]);render();return}
   const b=e.target.closest('[data-store]');if(!b)return;const id=b.dataset.store;S.on.has(id)?S.on.delete(id):S.on.add(id);put('cc-on',[...S.on]);render()});
 let qt;$('q').addEventListener('input',e=>{clearTimeout(qt);qt=setTimeout(()=>{S.q=e.target.value.trim();render()},200)});
+const setAhead=d=>{AHEAD=Math.max(0,Math.min(12,AHEAD+d));put('cc-ahead',AHEAD);render()};
+$('ahM').onclick=()=>setAhead(-1);$('ahP').onclick=()=>setAhead(1);
 const setAge=v=>{S.age=Math.max(0,Math.min(160,v|0));put('cc-age',S.age);render()};
 $('age').addEventListener('change',e=>setAge(+e.target.value));
 $('am').onclick=()=>setAge(S.age-1);$('ap').onclick=()=>setAge(S.age+1);
