@@ -205,12 +205,13 @@ main{padding-bottom:84px}
 .fv .tg{flex:none;white-space:nowrap}
 .likeb small{font-weight:800;margin-left:1px}
 .pill.fans{background:light-dark(#ffe8ee,#3a1d25);color:light-dark(#e23a5e,#ff8ea6)}
-.likeb{flex:none;height:32px;padding:0 10px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-size:13px;font-weight:700;color:var(--mute);cursor:pointer;margin-left:2px}
-.likeb[aria-pressed=true]{border-color:#ff5a7a;background:light-dark(#ffe8ee,#3a1d25);color:light-dark(#e23a5e,#ff8ea6)}
+.likeb{flex:none;min-width:40px;height:40px;padding:0 8px;border-radius:999px;border:0;background:none;font-size:20px;line-height:1;font-weight:700;color:var(--mute);cursor:pointer;margin-left:2px}
+.likeb[aria-pressed=true]{color:light-dark(#e23a5e,#ff8ea6)}
+.likeb small{font-size:13px}
 .l4{padding:4px 8px 4px 4px}
 .cmpb{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 12px;border-radius:12px;font-size:14px;font-weight:700;color:var(--mute);cursor:pointer;user-select:none}
 .cmpb input{width:18px;height:18px;accent-color:var(--acc);margin:0}
-.l4 .go{margin-left:auto}
+.l4 .likeb{margin-left:auto}
 .it.cmpon,.ci.cmpon{outline:2px solid var(--acc);outline-offset:-2px}
 .cmpf{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(74px + env(safe-area-inset-bottom));z-index:21;height:48px;padding:0 20px;border-radius:999px;border:0;background:var(--acc);color:#fff;font-weight:800;font-size:15px;box-shadow:0 8px 24px rgb(40 25 10/.3);cursor:pointer;white-space:nowrap}
 .cmpf:disabled{background:var(--ink);color:var(--bg);opacity:.9;cursor:default}
@@ -492,7 +493,7 @@ function hello(){
   $('main').innerHTML=`<div class="hello"><h2>어느 문화센터 수업을 볼까요?</h2><p>다니기 편한 백화점·마트 지점을 골라 주세요.</p>
   <button class="big pri" id="pick1">지점 고르기</button></div>`;
 }
-const likeTxt=(k,w)=>`${w?'❤️':'🤍'} 찜${wishCnt(k)?` <small>${wishCnt(k)}</small>`:''}`;
+const likeTxt=(k,w)=>`${w?'❤️':'🤍'}${wishCnt(k)?` <small>${wishCnt(k)}</small>`:''}`;
 function card(c){
   const st=c.st;const d=dist(st);const one=c.n<=1;
   const when=c.day?`${c.day} ${c.time.split('~')[0]}`:'일정 여러 개';
@@ -500,13 +501,13 @@ function card(c){
   const key=ckey(c);SEEN[key]=c;const w=!!WISH[key],k=CMP.has(key);const url=esc(link(st,c.id));
   const dd=dday(c),soon=isSoon(c),kd=kindOf(c);
   return`<article class="it${k?' cmpon':''}">
-  <div class="l1"><span class="dot" style="background:var(--${st.c})"></span><span class="br">${CH[st.c]} ${esc(st.n)}</span>${d!=null?`<span class="km">· ${d<1?Math.round(d*1000)+'m':d.toFixed(1)+'km'}</span>`:''}${c.isNew?'<span class="new">새로 열림</span>':''}${soon?`<span class="dday">${dd===0?'오늘 시작':'D-'+dd}</span>`:''}<span class="st ${c.sc}">${ST_LABEL[c.sc]}</span>
-  <button class="likeb" data-ck="${esc(key)}" aria-pressed="${w}" aria-label="찜${wishCnt(key)?`, ${wishCnt(key)}명이 찜했어요`:''}">${likeTxt(key,w)}</button></div>
+  <div class="l1"><span class="dot" style="background:var(--${st.c})"></span><span class="br">${CH[st.c]} ${esc(st.n)}</span>${c.isNew?'<span class="new">새로 열림</span>':''}${soon?`<span class="dday">${dd===0?'오늘 시작':'D-'+dd}</span>`:''}<span class="st ${c.sc}">${ST_LABEL[c.sc]}</span></div>
   <a class="hit" href="${url}" target="_blank" rel="noopener">
   <h3 class="tt" title="${esc(c.t)}">${c.pre?`<span class="pre-t">${esc(c.pre)}</span>`:''}${esc(c.name)}</h3>
   <div class="l3"><span class="pill when">${esc(when)}</span>${kd!=='reg'?`<span class="pill kind">${kd==='one'?'하루 특강':'단기'}</span>`:''}<span class="pill">${period}</span>${S.who==='k'&&c.age?`<span class="pill age">${ageText(c.age)}</span>`:''}
   <span class="fee">${c.fee?c.fee.toLocaleString()+'원':'무료'}${!one&&c.fee?`<small>회당 ${Math.round(c.fee/c.n).toLocaleString()}원</small>`:''}</span></div></a>
   <div class="l4"><label class="cmpb"><input type="checkbox" data-cmp="${esc(key)}"${k?' checked':''}> 비교</label>
+  <button class="likeb" data-ck="${esc(key)}" aria-pressed="${w}" aria-label="찜${wishCnt(key)?`, ${wishCnt(key)}명이 찜했어요`:''}">${likeTxt(key,w)}</button>
   <a class="go" href="${url}" target="_blank" rel="noopener">상세 보기 ›</a></div></article>`;
 }
 async function render(keep){
