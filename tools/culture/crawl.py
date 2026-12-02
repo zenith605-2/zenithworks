@@ -229,8 +229,13 @@ def em():
             v = dict(keyword="", sortKey="deadline", **{"from": frm}, size=500, filterData=[
                 {"type": "mainStoreInfo.storeCode", "data": EM_STORES},
                 {"type": "semester", "data": [sem]}, {"type": "semesterYear", "data": [str(year)]}])
-            j = S.post(EM_ENDPOINT, headers=h, json={"query": EM_Q, "variables": v}, timeout=30).json()
+            resp = S.post(EM_ENDPOINT, headers=h, json={"query": EM_Q, "variables": v}, timeout=30)
+            try: j = resp.json()
+            except Exception: raise RuntimeError(f"이마트 응답 {resp.status_code}: {resp.text[:150]}")
+            if resp.status_code != 200 or j.get("errors"):
+                raise RuntimeError(f"이마트 응답 {resp.status_code}: {json.dumps(j.get('errors') or j, ensure_ascii=False)[:200]}")
             g = (j.get("data") or {}).get("getClassByFiltering") or {}
+            log("EM", sem, year, "total", g.get("total"))
             L = g.get("data") or []
             for c in L:
                 if c["classId"] in seen: continue
