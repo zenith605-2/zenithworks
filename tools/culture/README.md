@@ -59,4 +59,5 @@ pip3 install requests beautifulsoup4
 </dict></plist>
 ```
 
+맥 자동 갱신은 작업 폴더가 아니라 복사본 `~/Game_Project/.culture-bot` 에서 돌고 거기서만 push 한다 (작업 폴더의 안 올린 커밋이 섞여 올라가지 않게).
 액션과 맥은 서로 다른 파일만 쓰고, 겹치는 `class/index.html` 은 푸시 직전에 `git pull --rebase -X theirs` 후 `crawl.py --build` 로 다시 만든다.
