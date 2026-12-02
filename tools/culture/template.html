@@ -139,7 +139,8 @@ const S={age:36,sites:new Set(Object.keys(SITES)),ok:true,kind:'all',sort:'start
 try{const v=localStorage.getItem('cc-age');if(v)S.age=+v}catch(e){}
 const $=id=>document.getElementById(id);
 $('age').value=S.age;
-$('upd').textContent='AK 분당 · 현대 판교 · 신세계 사우스시티 · 이마트 분당 — '+(DATA.updated||'')+' 기준';
+{const su=DATA.site_updated||{};const day=(DATA.updated||'').slice(0,10);const stale=Object.entries(su).filter(([k,v])=>v&&v.slice(0,10)!==day).map(([k,v])=>SITES[k].n+' '+v.slice(5,10).replace('-','/'));
+$('upd').textContent='AK 분당 · 현대 판교 · 신세계 사우스시티 · 이마트 분당 — '+(DATA.updated||'')+' 기준'+(stale.length?' (단, '+stale.join(', ')+' 기준)':'');}
 $('sites').innerHTML=Object.entries(SITES).map(([k,s])=>`<button class="chip" data-site="${k}" aria-pressed="true"><span class="dot" style="background:var(--${k})"></span>${s.n}</button>`).join('');
 $('legend').innerHTML=Object.entries(SITES).map(([k,s])=>`<span><span class="dot" style="background:var(--${k})"></span> ${s.n} ${s.b}</span>`).join('')+'<span>막대를 누르면 그 요일만 봐요</span>';
 function pass(c,ignoreDay){

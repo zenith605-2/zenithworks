@@ -31,6 +31,7 @@ jobs:
       - name: 수집 + class/index.html 생성
         env:
           PUBLIC: "1"
+          SITES: "AK,HD,EM"   # 신세계는 해외 IP를 막아서 맥에서 갱신 (tools/culture/mac_update.sh)
           EMART_API_KEY: ${{ secrets.EMART_API_KEY }}   # 비어 있으면 사이트 JS에서 자동 탐색
         run: python tools/culture/crawl.py
 

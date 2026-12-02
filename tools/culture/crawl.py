@@ -191,11 +191,24 @@ EM_Q = """query getClassByFiltering($keyword: String, $filterData: [FilterData],
    mainImage { key } classDetailInfo { classDetailInfoContent } } } }"""
 def em_key():
     if os.environ.get("EMART_API_KEY"): return os.environ["EMART_API_KEY"]
-    html = S.get("https://m.cultureclub.emart.com/", timeout=20).text
-    for src in re.findall(r'src="([^"]+\.js)"', html):
-        js = S.get(requests.compat.urljoin("https://m.cultureclub.emart.com/", src), timeout=20).text
-        if m := re.search(r"da2-[a-z0-9]{26}", js): return m[0]
-    raise RuntimeError("이마트 API 키를 못 찾았어요. EMART_API_KEY 환경변수로 넣어주세요.")
+    base = "https://m.cultureclub.emart.com"
+    cands, notes = [], []
+    try:  # CRA 빌드: asset-manifest.json 이 main.*.chunk.js 를 가리킨다 (키는 거기 있음)
+        r = S.get(base + "/asset-manifest.json", timeout=20); notes.append(f"manifest {r.status_code}")
+        files = r.json().get("files", {})
+        cands += [v for k, v in files.items() if v.endswith(".js") and "main" in k] + [v for v in files.values() if v.endswith(".js")]
+    except Exception as e: notes.append(f"manifest {type(e).__name__}")
+    try:
+        h = S.get(base + "/lecture", timeout=20); notes.append(f"html {h.status_code}/{len(h.text)}")
+        cands += re.findall(r'src="(/static/js/[^"]+\.js)"', h.text)
+    except Exception as e: notes.append(f"html {type(e).__name__}")
+    for src in dict.fromkeys(cands):
+        try:
+            js = S.get(requests.compat.urljoin(base, src), timeout=20).text
+            if m := re.search(r"da2-[a-z0-9]{26}", js): return m[0]
+        except Exception: continue
+    raise RuntimeError("이마트 API 키를 못 찾았어요 (" + ", ".join(notes) + "). EMART_API_KEY 로 넣어주세요.")
+
 def em_seasons():
     m, y = TODAY.month, TODAY.year
     order = [("겨울", y if m == 12 else y - 1) if m in (12, 1, 2) else ("봄", y) if m <= 5 else ("여름", y) if m <= 8 else ("가을", y)]
@@ -242,13 +255,20 @@ def main():
     kst = dt.datetime.utcnow() + dt.timedelta(hours=9)
     data = {"updated": kst.strftime("%Y-%m-%d %H:%M")}
     failed = []; report = {"run_at": None, "counts": {}, "errors": {}}
+    prev = json.loads((HERE / "data.json").read_text()) if (HERE / "data.json").exists() else {}
+    only = [x.strip() for x in os.environ.get("SITES", "AK,HD,SS,EM").split(",") if x.strip()]
     for k, fn in [("AK", ak), ("HD", hd), ("SS", ss), ("EM", em)]:
+        if k not in only:
+            data[k] = prev.get(k, []); report["counts"][k] = f"skip({len(data[k])})"
+            if prev.get("site_updated", {}).get(k): data.setdefault("site_updated", {})[k] = prev["site_updated"][k]
+            continue
         try:
             data[k] = fn(); log(k, len(data[k]), "개"); report["counts"][k] = len(data[k])
+            data.setdefault("site_updated", {})[k] = data["updated"]
         except Exception as e:
             log(k, "실패:", e); failed.append(k); report["errors"][k] = f"{type(e).__name__}: {e}"[:300]
-            old = HERE / "data.json"  # 실패한 곳은 직전 데이터 유지
-            data[k] = json.loads(old.read_text()).get(k, []) if old.exists() else []
+            data[k] = prev.get(k, [])  # 실패한 곳은 직전 데이터 유지
+            if prev.get("site_updated", {}).get(k): data.setdefault("site_updated", {})[k] = prev["site_updated"][k]
     # 새로 생겼거나 신청 가능으로 바뀐 강좌 표시
     sp = HERE / "state.json"
     state = json.loads(sp.read_text()) if sp.exists() else {}
@@ -261,6 +281,7 @@ def main():
             new_until = (TODAY + dt.timedelta(days=2)).isoformat() if became_ok else prev.get("new_until", "")
             if became_ok: newly_ok.append(r[0])
             state[key] = {"ok": ok, "first": prev.get("first", TODAY.isoformat()), "new_until": new_until}
+            del r[11:]
             r.append(1 if ok and new_until >= TODAY.isoformat() else 0)
     sp.write_text(json.dumps(state, ensure_ascii=False, indent=0))
     if PUBLIC:

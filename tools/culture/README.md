@@ -17,3 +17,31 @@
 | 이마트 분당 | AppSync GraphQL `getClassByFiltering` |
 
 모두 비공식 내부 API라 사이트 개편 시 깨질 수 있다.
+
+## 신세계는 맥에서
+
+신세계 아카데미(sacademy.shinsegae.com)는 GitHub Actions(해외 IP)에서 접속이 타임아웃된다.
+그래서 워크플로는 `SITES=AK,HD,EM`만 돌고, 신세계는 맥에서 `mac_update.sh`로 갱신해 푸시한다.
+페이지 상단에 신세계 데이터 날짜가 다르면 "(단, 신세계 12/01 기준)"처럼 표시된다.
+
+```bash
+git clone https://github.com/zenith605-2/zenithworks ~/zenithworks
+pip3 install requests beautifulsoup4
+~/zenithworks/tools/culture/mac_update.sh   # 한 번 테스트
+```
+
+`~/Library/LaunchAgents/app.zenithworks.culture-ss.plist`
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Label</key><string>app.zenithworks.culture-ss</string>
+  <key>ProgramArguments</key><array><string>/bin/bash</string><string>-lc</string><string>~/zenithworks/tools/culture/mac_update.sh</string></array>
+  <key>StartCalendarInterval</key><dict><key>Hour</key><integer>7</integer><key>Minute</key><integer>10</integer></dict>
+  <key>StandardOutPath</key><string>/tmp/culture-ss.log</string>
+  <key>StandardErrorPath</key><string>/tmp/culture-ss.log</string>
+</dict></plist>
+```
+
+`launchctl load ~/Library/LaunchAgents/app.zenithworks.culture-ss.plist`
