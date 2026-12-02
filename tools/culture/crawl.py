@@ -268,7 +268,10 @@ def main():
             if prev.get("site_updated", {}).get(k): data.setdefault("site_updated", {})[k] = prev["site_updated"][k]
             continue
         try:
-            data[k] = fn(); log(k, len(data[k]), "개"); report["counts"][k] = len(data[k])
+            rows = fn(); log(k, len(rows), "개"); report["counts"][k] = len(rows)
+            if len(prev.get(k, [])) >= 10 and len(rows) < len(prev[k]) * 0.3:
+                raise RuntimeError(f"{len(prev[k])}개 → {len(rows)}개로 급감, 수집 이상으로 보고 직전 데이터 유지")
+            data[k] = rows
             data.setdefault("site_updated", {})[k] = data["updated"]
         except Exception as e:
             log(k, "실패:", e); failed.append(k); report["errors"][k] = f"{type(e).__name__}: {e}"[:300]
