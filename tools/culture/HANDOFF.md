@@ -24,7 +24,7 @@
 2. 롯데백화점 Incapsula 가 매일 상세 1500건에 막히는지 (`runs/LT.json`). 막히면 `DETAIL_MAX` 를 줄인다
 3. 학기 전환기(2월 말) — 이마트 `em_seasons`, 롯데마트 학기, 신세계 S1~S4
 
-## 카카오 로그인 (12/02 코드만, 설정 대기)
+## 카카오 로그인 (12/02 코드만, 설정 대기 — 사용자 "나중에 다시 물어봐줘", 다음 작업 때 먼저 묻기)
 
 - 등록한 강좌·지난 강좌·내 캘린더만 로그인 필요. 찜·검색·설정은 로그인 없이 (localStorage)
 - Supabase Rido 조직 `chgodrjjalsrgyxuwjyq`, 표 `culture_regs` (`auth_setup.sql`, RLS 본인 것만)
