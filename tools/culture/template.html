@@ -415,6 +415,85 @@ meta{}
 .chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .ico{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;margin-right:2px}
 .toast{border-radius:0}
+
+/* ===== 시안 D: 팝업·찜·마이·비교 표 ===== */
+dialog{background:var(--bg);border-radius:18px 18px 0 0}
+@media(min-width:720px){dialog{border-radius:4px}}
+.shh{padding:18px 18px 8px;border-bottom:1px solid var(--line)}
+.shh h2{font-size:18px;letter-spacing:-.04em}
+.x{background:none;border:1px solid var(--line);border-radius:0;width:34px;height:34px;font-size:15px;color:var(--ink)}
+dialog .scroll.sido{gap:4px 16px;padding:12px 18px 10px;border-bottom:1px solid var(--line)}
+dialog .sido .chip{height:auto;border:0;background:none;padding:4px 0;font-size:15px;font-weight:600;color:var(--mute);border-radius:0}
+dialog .sido .chip small{color:var(--acc);font-weight:700}
+dialog .sido .chip[aria-pressed=true]{background:none;color:var(--ink);font-weight:800;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+dialog .sido .chip[aria-pressed=true] small{color:var(--acc)}
+dialog .sido .chip .hrt-s .hrt{fill:var(--heart);stroke:var(--heart)}
+.near-h{padding:10px 18px 0;font-size:12px}
+.grp{padding:6px 18px 10px;border-bottom:1px solid var(--line)}
+.reg{margin:8px 0}
+.reg b{font-size:14px;font-weight:800}
+.reg button{font-size:12px;color:var(--acc)}
+.stw{border-radius:2px;border:1px solid var(--line);background:var(--card);min-height:38px}
+.stw label{font-size:14px!important;min-height:36px}
+.stw:has(input:checked){background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.shf{border-top:1px solid var(--line);background:var(--bg)}
+.shf button{border-radius:0;height:50px}
+.btn1{background:var(--ink);color:var(--bg)}.btn2{border:1px solid var(--line);background:none}
+.btn1:disabled{background:var(--mute)}
+/* 찜·마이 공통 */
+.view{padding-top:4px}
+.vh{margin:16px 0 4px;padding-bottom:10px;border-bottom:1.5px solid var(--ink);align-items:baseline}
+.vh h2{font-size:22px;letter-spacing:-.05em}
+.vh span{font-size:12px}
+.sec{font-size:11px;letter-spacing:.14em;color:var(--mute);font-weight:700;margin:24px 0 10px}
+.sec small{letter-spacing:0;color:var(--ink);font-size:12px}
+.view .vh .sec{margin:0}
+.hint{font-size:13px}
+.favlist{gap:0;border-top:1px solid var(--line)}
+.fv{background:none;box-shadow:none;border-radius:0;border-bottom:1px solid var(--line);padding:12px 0}
+.fvn b{font-size:15px;font-weight:800}
+.fv .tg{border:1px solid var(--line);padding:6px 10px;font-size:12px;color:var(--ink);font-weight:700}
+.fv .favb .hrt{fill:var(--heart);stroke:var(--heart)}
+.view .cg{margin-bottom:4px}
+.view .cg h3,.cg h3{font-size:12px;color:var(--mute);font-weight:700;margin:14px 0 8px}
+.ci{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:none;padding:12px 14px 4px}
+.ci.cmpon{outline:2px solid var(--ink);outline-offset:-2px}
+.cn{font-size:15px;font-weight:800;letter-spacing:-.035em}.cn small{font-size:11px;color:var(--mute)}
+.cm{gap:4px 6px}
+.ci .pill,.cm .pill{background:none;border:1px solid var(--line);border-radius:4px;font-size:11px;font-weight:700;color:var(--mute);padding:1px 6px}
+.ci .pill.when{border-color:var(--acc);color:var(--acc)}
+.ci .pill.age{border-color:var(--dusk-i);color:var(--dusk-i)}
+.ci .pill.fans{border-color:var(--heart);color:var(--heart)}
+.cm b{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
+.ca{border-top:1px solid var(--line);margin-top:10px}
+.ca button,.ca .cmpb{font-size:12px;color:var(--mute)}
+.ca a{font-size:12px;color:var(--ink);font-weight:800}
+.ca .cmpb input{width:15px;height:15px;accent-color:var(--ink)}
+.row2 .big{height:48px;font-size:14px;border:1px solid var(--line);background:none;color:var(--ink)}
+.big.sec,.row2 .big{background:none;border:1px solid var(--line);color:var(--ink);font-size:14px;font-weight:700;letter-spacing:-.02em;margin-top:0}
+.box{background:var(--card);border:1px solid var(--line);border-radius:0;box-shadow:none}
+.login b{font-size:15px}
+.kakao{border-radius:4px}
+.calh button{border-radius:0;background:none;border:1px solid var(--line);width:34px;height:34px;font-size:17px}
+.calh b{font-size:15px;font-weight:800}
+.calg>b{font-size:11px;letter-spacing:.08em}
+.calg>span{border-radius:0}
+.calg>span.today{background:none;color:var(--acc);font-weight:800;box-shadow:inset 0 -2px 0 var(--acc)}
+.c0,.c0b{background:var(--acc)}.c1,.c1b{background:var(--sage-i)}.c2,.c2b{background:var(--dusk-i)}.c3,.c3b{background:var(--clay-i)}.c4,.c4b{background:var(--wait)}.c5,.c5b{background:var(--ok)}
+.set label{font-size:14px}
+.set input[type=month],.set select,.kidline .kn,.kidline input[type=month]{border-radius:0;border:1px solid var(--line);background:var(--bg)}
+.set input[type=checkbox]{accent-color:var(--ink)}
+.kidsset .tg{border:1px solid var(--line);padding:6px 10px;color:var(--ink);font-weight:700}
+.kidtag{color:var(--acc)}
+.rkid .chip{border-radius:0;height:32px}
+/* 비교 표 */
+.cmpw{padding:10px 18px}
+.cmpt th{background:var(--bg);font-size:11px;letter-spacing:.1em}
+.cmpt td{background:var(--card);border-bottom:1px solid var(--line);border-left:1px solid var(--line)}
+.cmpt tr:first-child td{border-radius:0;border-top:1px solid var(--line)}
+.cmpt td:last-child{border-right:1px solid var(--line)}
+.cmpt td.best{color:var(--ok)}
+.cmpt td a{color:var(--ink)}
 </style>
 </head>
 <body data-view="find">
@@ -929,7 +1008,7 @@ new IntersectionObserver(([e])=>$('bar').classList.toggle('stuck',e.intersection
 badges();
 render();
 initAuth();
-if(location.hash==='#my'){setView('my');history.replaceState(null,'',location.pathname+location.search)}
+{const h=location.hash;if(h==='#my'||h==='#wish'){setView(h.slice(1));history.replaceState(null,'',location.pathname+location.search)}else if(h==='#pick'){openSheet()}}
 }
 </script>
 </body>
