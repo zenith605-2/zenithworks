@@ -212,6 +212,7 @@ main{padding-bottom:84px}
 .cmpb{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 12px;border-radius:12px;font-size:14px;font-weight:700;color:var(--mute);cursor:pointer;user-select:none}
 .cmpb input{width:18px;height:18px;accent-color:var(--acc);margin:0}
 .l4 .likeb{margin-left:auto}
+.tchev{color:var(--faint);font-weight:600}
 .it.cmpon,.ci.cmpon{outline:2px solid var(--acc);outline-offset:-2px}
 .cmpf{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(74px + env(safe-area-inset-bottom));z-index:21;height:48px;padding:0 20px;border-radius:999px;border:0;background:var(--acc);color:#fff;font-weight:800;font-size:15px;box-shadow:0 8px 24px rgb(40 25 10/.3);cursor:pointer;white-space:nowrap}
 .cmpf:disabled{background:var(--ink);color:var(--bg);opacity:.9;cursor:default}
@@ -503,12 +504,11 @@ function card(c){
   return`<article class="it${k?' cmpon':''}">
   <div class="l1"><span class="dot" style="background:var(--${st.c})"></span><span class="br">${CH[st.c]} ${esc(st.n)}</span>${c.isNew?'<span class="new">새로 열림</span>':''}${soon?`<span class="dday">${dd===0?'오늘 시작':'D-'+dd}</span>`:''}<span class="st ${c.sc}">${ST_LABEL[c.sc]}</span></div>
   <a class="hit" href="${url}" target="_blank" rel="noopener">
-  <h3 class="tt" title="${esc(c.t)}">${c.pre?`<span class="pre-t">${esc(c.pre)}</span>`:''}${esc(c.name)}</h3>
+  <h3 class="tt" title="${esc(c.t)}">${c.pre?`<span class="pre-t">${esc(c.pre)}</span>`:''}${esc(c.name)}<span class="tchev" aria-hidden="true"> ›</span></h3>
   <div class="l3"><span class="pill when">${esc(when)}</span>${kd!=='reg'?`<span class="pill kind">${kd==='one'?'하루 특강':'단기'}</span>`:''}<span class="pill">${period}</span>${S.who==='k'&&c.age?`<span class="pill age">${ageText(c.age)}</span>`:''}
   <span class="fee">${c.fee?c.fee.toLocaleString()+'원':'무료'}${!one&&c.fee?`<small>회당 ${Math.round(c.fee/c.n).toLocaleString()}원</small>`:''}</span></div></a>
   <div class="l4"><label class="cmpb"><input type="checkbox" data-cmp="${esc(key)}"${k?' checked':''}> 비교</label>
-  <button class="likeb" data-ck="${esc(key)}" aria-pressed="${w}" aria-label="찜${wishCnt(key)?`, ${wishCnt(key)}명이 찜했어요`:''}">${likeTxt(key,w)}</button>
-  <a class="go" href="${url}" target="_blank" rel="noopener">상세 보기 ›</a></div></article>`;
+  <button class="likeb" data-ck="${esc(key)}" aria-pressed="${w}" aria-label="찜${wishCnt(key)?`, ${wishCnt(key)}명이 찜했어요`:''}">${likeTxt(key,w)}</button></div></article>`;
 }
 async function render(keep){
   setTab();
