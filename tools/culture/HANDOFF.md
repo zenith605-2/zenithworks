@@ -40,6 +40,12 @@
 - 남은 설정: 카카오 개발자 앱(카카오 로그인 ON, Redirect `https://chgodrjjalsrgyxuwjyq.supabase.co/auth/v1/callback`, Client Secret),
   Supabase Auth > Kakao(REST 키·Secret, 이메일 없는 사용자 허용), URL Configuration 에 `https://zenithworks.app/class/**`, SQL 실행, anon 키 넣기
 
+## 디자인 (12/03 시안 D 적용)
+
+- 미색 종이(#F3EFE7) + 테라코타(#9A3B1C) 한 색, 고딕(Pretendard) 하나, 이모지 없음. 머리: 집 아이콘 + "우리 동네 문화센터" + 부제목 두 줄(브랜드 / 지점 수·갱신)
+- 필터는 선으로 나눈 밑줄 글자 줄(숫자 없음), 카드는 왼쪽 요일·시간 블록(월목 세이지·화금 더스크·수토일 클레이) + 지점 옆 D-day 테두리 상자
+- 시안 파일·비교 이미지: 맥 scratchpad mock/ (임시). 시안 A·B·C 중 B 탈락, A 배치 + C 카드 = D
+
 ## 지켜야 할 결정 사항
 
 - **푸시는 사용자가 "푸시해"라고 할 때만** (12/02). 수정은 커밋만. 맥 자동 갱신은 복사본 `~/Game_Project/.culture-bot` 에서 push 하므로 작업 폴더 커밋은 안 올라감
