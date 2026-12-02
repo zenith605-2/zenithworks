@@ -212,6 +212,8 @@ main{padding-bottom:64px}
 .view .cg{padding:0}
 .ca{align-items:center;gap:4px}
 .ca .cmpb{height:auto;padding:10px 4px}
+.unv{font-size:11px;font-weight:700;color:var(--wait);background:var(--wait-bg);padding:1px 6px;border-radius:6px;margin-left:4px}
+.regb:disabled{color:var(--mute)!important;cursor:default}
 .regb{color:var(--ok)!important;font-weight:700!important}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .row2 .big{margin:0;font-size:15px}
@@ -299,6 +301,11 @@ main{padding-bottom:64px}
   <div class="shh"><h2 id="dlgT">다닐 지점 고르기</h2><button class="x" id="dlgX" aria-label="닫기">✕</button></div>
   <div class="shb" id="dlgB"></div>
   <div class="shf"><button class="btn2" id="dlgClr">모두 해제</button><button class="btn1" id="dlgOk">수업 보기</button></div>
+</div></dialog>
+<dialog id="rdlg" aria-labelledby="rdlgT"><div class="sh">
+  <div class="shh"><h2 id="rdlgT">결제한 강좌 추가</h2><button class="x" id="rX" aria-label="닫기">✕</button></div>
+  <div style="padding:0 16px 8px"><input class="q" id="rQ" type="search" placeholder="강좌 이름으로 찾기 (예: 발레)" aria-label="강좌 이름" style="width:100%"><p class="near-h" id="rH" style="padding:6px 2px 0"></p></div>
+  <div class="shb" id="rB"></div>
 </div></dialog>
 <dialog id="kdlg" aria-labelledby="kdlgT"><div class="sh">
   <div class="shh"><h2 id="kdlgT">강좌 비교</h2><button class="x" id="kX" aria-label="닫기">✕</button></div>
@@ -571,13 +578,12 @@ function wishView(){
     ${L.map(([k,v])=>`<div class="ci${CMP.has(k)?' cmpon':''}"><div class="cn">${v.pre?`<small>${esc(v.pre)}</small>`:''}${esc(v.name)}</div>
     <div class="cm"><span class="pill when">${esc(v.when)}</span><span class="pill">${esc(v.per)}</span>${v.age?`<span class="pill age">${esc(v.age)}</span>`:''}<b>${feeTxt(v)}</b></div>
     <div class="ca"><button data-rm="${esc(k)}">빼기</button><label class="cmpb"><input type="checkbox" data-cmpw="${esc(k)}"${CMP.has(k)?' checked':''}> 비교</label>
-    <button class="regb" data-reg="${esc(k)}">✓ 등록했어요</button><a href="${esc(v.url)}" target="_blank" rel="noopener">상세 ›</a></div></div>`).join('')}</div>`}).join('')+
+<a href="${esc(v.url)}" target="_blank" rel="noopener">상세 ›</a></div></div>`).join('')}</div>`}).join('')+
     `<div class="row2"><button class="big sec" id="wCopy">글로 복사 (카톡 공유)</button><button class="big sec" id="wClr">모두 비우기</button></div>`
     :`<div class="empty"><b>♡</b>아직 찜한 강좌가 없어요.<br>지점 찾기에서 마음에 드는 수업의 '♡ 찜'을 눌러 보세요.</div>`);
 }
 $('vWish').addEventListener('click',async e=>{
   const rm=e.target.closest('[data-rm]');if(rm){delete WISH[rm.dataset.rm];saveWish();wishView();return}
-  const rg=e.target.closest('[data-reg]');if(rg){const k=rg.dataset.reg;if(await addReg(k,WISH[k])){delete WISH[k];saveWish();wishView();toast('마이 페이지 › 등록한 강좌에 넣었어요')}return}
   if(e.target.id==='wClr'){if(confirm('찜한 강좌를 모두 비울까요?')){WISH={};saveWish();wishView()}return}
   if(e.target.id==='wCopy'){const txt=Object.values(WISH).map(v=>{const st=STORES[v.s]||{c:'',n:v.s};return`[${CH[st.c]||''} ${st.n}] ${v.name}\n${v.when} · ${v.per} · ${feeTxt(v)}\n${v.url}`}).join('\n\n');
     try{await navigator.clipboard.writeText(txt);toast('복사했어요. 카톡에 붙여 넣으세요')}catch(_){prompt('아래 글을 복사해 주세요',txt)}}
@@ -598,7 +604,7 @@ function myView(){
   const marks={};cur.concat(past).forEach(([k,v],i)=>sessions(v,y,m).forEach(d=>{(marks[d]=marks[d]||[]).push(i%6)}));
   const cells=Array(first).fill('<span></span>').concat(Array.from({length:last},(_,i)=>{const d=i+1;const isT=y===today.getFullYear()&&m===today.getMonth()&&d===today.getDate();
     return`<span class="${isT?'today':''}${marks[d]?' has':''}">${d}${marks[d]?`<i>${marks[d].slice(0,3).map(c=>`<em class="c${c}"></em>`).join('')}</i>`:''}</span>`})).join('');
-  const regItem=([k,v],i,isPast)=>{const st=STORES[v.s]||{c:'',n:v.s};return`<div class="ci"><div class="cn"><small><span class="dot c${i%6}b"></span> ${CH[st.c]||''} ${esc(st.n)}</small>${esc(v.name)}</div>
+  const regItem=([k,v],i,isPast)=>{const st=STORES[v.s]||{c:'',n:v.s};return`<div class="ci"><div class="cn"><small><span class="dot c${i%6}b"></span> ${CH[st.c]||''} ${esc(st.n)} <span class="unv" title="결제 인증 방법은 준비 중이에요">${v.verified?'✓ 인증됨':'미인증'}</span></small>${esc(v.name)}</div>
     <div class="cm"><span class="pill when">${esc(v.when)}</span><span class="pill">${esc(v.per)}</span><b>${feeTxt(v)}</b></div>
     <div class="ca"><button data-unreg="${esc(k)}">${isPast?'기록 지우기':'등록 취소'}</button><a href="${esc(v.url)}" target="_blank" rel="noopener">상세 ›</a></div></div>`};
   const bm=SET.birth;
@@ -611,8 +617,10 @@ function myView(){
   ${locked?`<h3 class="sec">📅 내 캘린더 · ✅ 등록한 강좌</h3><div class="box lockbox">🔒 카카오 로그인하면 내가 등록한 강좌와 수업 날짜 캘린더를 볼 수 있어요.</div>`:`
   <h3 class="sec">📅 내 캘린더</h3>
   <div class="box cal"><div class="calh"><button id="calP" aria-label="이전 달">‹</button><b>${y}년 ${m+1}월</b><button id="calN" aria-label="다음 달">›</button></div>
-  <div class="calg">${DAYS.map(d=>`<b>${d}</b>`).join('')}${cells}</div>${regs.length?'':'<p class="hint">찜한 강좌에서 ‘✓ 등록했어요’를 누르면 수업 날짜가 여기에 표시돼요.</p>'}</div>
+  <div class="calg">${DAYS.map(d=>`<b>${d}</b>`).join('')}${cells}</div>${regs.length?'':'<p class="hint">결제한 강좌를 추가하면 수업 날짜가 여기에 표시돼요.</p>'}</div>
   <h3 class="sec">✅ 등록한 강좌 <small>${cur.length}</small></h3>
+  <p class="hint">실제로 결제한 수업이에요. 찜과는 따로 관리돼요.</p>
+  <button class="big sec" id="addReg" style="margin-bottom:10px">＋ 결제한 강좌 추가</button>
   ${cur.length?cur.map((x,i)=>regItem(x,i,false)).join(''):'<p class="hint">아직 없어요.</p>'}
   <h3 class="sec">🗂️ 지난 강좌 <small>${past.length}</small></h3>
   ${past.length?past.map((x,i)=>regItem(x,cur.length+i,true)).join(''):'<p class="hint">끝난 강좌가 여기로 옮겨져요.</p>'}`}
@@ -628,6 +636,7 @@ $('vMy').addEventListener('click',e=>{
   if(e.target.id==='calP'){calM=new Date(calM.getFullYear(),calM.getMonth()-1,1);myView();return}
   if(e.target.id==='calN'){calM=new Date(calM.getFullYear(),calM.getMonth()+1,1);myView();return}
   const u=e.target.closest('[data-unreg]');if(u){delReg(u.dataset.unreg).then(myView);return}
+  if(e.target.id==='addReg'){openRegAdd();return}
   if(e.target.id==='login'){SB&&SB.auth.signInWithOAuth({provider:'kakao',options:{redirectTo:location.origin+location.pathname+'#my'}});return}
   if(e.target.id==='logout'){SB&&SB.auth.signOut().then(()=>onUser(null));return}
   if(e.target.id==='sReset'&&confirm(USER?'이 기기의 찜 기록을 지울까요? (등록한 강좌는 서버에 남아요)':'찜한 강좌와 등록한 강좌 기록을 모두 지울까요?')){WISH={};saveWish();if(!USER){REG={};saveReg()}myView()}
@@ -638,6 +647,26 @@ $('vMy').addEventListener('change',e=>{
   if(e.target.id==='sOk'){SET.okOnly=e.target.checked;S.ok=SET.okOnly;put('cc-ok',S.ok)}
   put('cc-set',SET);toast('저장했어요');
 });
+// ── 결제한 강좌 추가: 고른 지점 강좌를 이름으로 찾아 넣는다 (찜과 별개) ──
+async function openRegAdd(){
+  if(needLogin()){toast('등록한 강좌는 카카오 로그인 후 쓸 수 있어요');return}
+  $('rQ').value='';$('rB').innerHTML='';
+  $('rH').textContent=S.sel.length?`지점 찾기에서 고른 ${S.sel.length}곳의 강좌에서 찾아요.`:'먼저 지점 찾기에서 다니는 지점을 골라 주세요.';
+  $('rdlg').showModal();if(S.sel.length){await load(S.sel)}$('rQ').focus();
+}
+function regSearch(){
+  const q=$('rQ').value.trim().toLowerCase();if(q.length<1){$('rB').innerHTML='';return}
+  const L=S.sel.flatMap(id=>CACHE[id]||[]).filter(c=>(c.t+' '+c.tch).toLowerCase().includes(q)).slice(0,40);
+  $('rB').innerHTML=L.length?L.map(c=>{const k=ckey(c);SEEN[k]=c;const has=!!REG[k];return`<div class="ci" style="margin:0 16px 8px"><div class="cn"><small>${CH[c.st.c]} ${esc(c.st.n)}</small>${esc(c.name)}</div>
+    <div class="cm"><span class="pill when">${esc(c.day?c.day+' '+c.time:'일정 여러 개')}</span><span class="pill">${c.noPer?'기간은 상세에서':md(c.start)+'~'+md(c.end)}</span><b>${c.fee?c.fee.toLocaleString()+'원':'무료'}</b></div>
+    <div class="ca"><span></span><button class="regb" data-radd="${esc(k)}"${has?' disabled':''}>${has?'추가됨':'＋ 결제한 강좌로 추가'}</button></div></div>`}).join('')
+    :`<p class="hint" style="padding:0 16px">찾는 강좌가 없어요. 지점 찾기에서 그 지점을 골랐는지 확인해 주세요.</p>`;
+}
+let rqt;$('rQ').addEventListener('input',()=>{clearTimeout(rqt);rqt=setTimeout(regSearch,200)});
+$('rX').onclick=()=>$('rdlg').close();
+$('rdlg').addEventListener('close',()=>{if(S.view==='my')myView()});
+$('rB').addEventListener('click',async e=>{const b=e.target.closest('[data-radd]');if(!b)return;const k=b.dataset.radd;
+  if(await addReg(k,snap(SEEN[k]))){b.textContent='추가됨';b.disabled=true;toast('등록한 강좌에 넣었어요')}});
 // ── 화면 전환 ──
 function setView(v){
   S.view=v;document.body.dataset.view=v;
