@@ -24,6 +24,14 @@
 2. 롯데백화점 Incapsula 가 매일 상세 1500건에 막히는지 (`runs/LT.json`). 막히면 `DETAIL_MAX` 를 줄인다
 3. 학기 전환기(2월 말) — 이마트 `em_seasons`, 롯데마트 학기, 신세계 S1~S4
 
+## 카카오 로그인 (12/02 코드만, 설정 대기)
+
+- 등록한 강좌·지난 강좌·내 캘린더만 로그인 필요. 찜·검색·설정은 로그인 없이 (localStorage)
+- Supabase Rido 조직 `chgodrjjalsrgyxuwjyq`, 표 `culture_regs` (`auth_setup.sql`, RLS 본인 것만)
+- `auth.json` 의 `anon` 이 비어 있으면 페이지는 "준비 중". 채우면 build 때 페이지에 들어간다 (anon 은 공개 키)
+- 남은 설정: 카카오 개발자 앱(카카오 로그인 ON, Redirect `https://chgodrjjalsrgyxuwjyq.supabase.co/auth/v1/callback`, Client Secret),
+  Supabase Auth > Kakao(REST 키·Secret, 이메일 없는 사용자 허용), URL Configuration 에 `https://zenithworks.app/class/**`, SQL 실행, anon 키 넣기
+
 ## 지켜야 할 결정 사항
 
 - **공개 모드**: 강좌명·일정·가격·접수상태만 게시. 사진·소개글은 저장하지 않고 원문 상세 링크로 보낸다

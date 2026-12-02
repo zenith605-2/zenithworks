@@ -421,6 +421,8 @@ def build(stores=None):
         idx.append({k: s[k] for k in ("id", "c", "code", "n", "sido", "sgg", "lat", "lng") if k in s} | {"cnt": n})
     d = {"updated": max(meta.values()) if meta else "", "site_updated": meta, "v": KST.strftime("%m%d%H%M"), "total": total,
          "cats": [[k, l] for k, l, _ in CATS] + [["etc", "기타"]], "stores": idx}
+    auth = jload(HERE / "auth.json", {})   # 카카오 로그인(Supabase). anon 은 공개 키라 페이지에 넣어도 된다
+    if auth.get("url") and auth.get("anon"): d["auth"] = {"url": auth["url"], "anon": auth["anon"]}
     tpl = (HERE / "template.html").read_text()
     (OUT / "index.html").write_text(tpl.replace("/*__DATA__*/null", json.dumps(d, ensure_ascii=False, separators=(",", ":"))))
 
