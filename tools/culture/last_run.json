@@ -1,12 +1,13 @@
 {
- "run_at": "2026-12-02 19:14",
+ "run_at": "2026-12-02 19:24",
  "counts": {
   "AK": 82,
-  "HD": 162
+  "HD": 162,
+  "SS": "skip(80)",
+  "EM": 0
  },
- "errors": {
-  "SS": "ConnectTimeout: HTTPSConnectionPool(host='sacademy.shinsegae.com', port=443): Max retries exceeded with url: /sdotcom/web/HP0010P0/getLectList.do (Caused by ConnectTimeoutError(<HTTPSConnection(host='sacademy.shinsegae.com', port=443) at 0x71332e03ec00>, 'Connection to sacademy.shinsegae.com timed o",
-  "EM": "RuntimeError: 이마트 API 키를 못 찾았어요. EMART_API_KEY 환경변수로 넣어주세요."
- },
- "empty": []
+ "errors": {},
+ "empty": [
+  "EM"
+ ]
 }
