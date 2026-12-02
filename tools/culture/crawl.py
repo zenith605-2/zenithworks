@@ -20,6 +20,7 @@ HD_KEYWORDS = ["025", "026"]    # 엄마랑 아가랑, 어린이 패밀리
 SS_STORE = "16"                 # 신세계 사우스시티(구 경기점)
 SS_GROUPS = ["006", "007"]      # Baby & Kids, Family
 EM_STORES = ["250"]             # 이마트 분당. 성남 966, 수지 720, 광교 991 추가 가능
+EM_KEY_FALLBACK = "da2-kc3nlxoywbf2jhnj5byyqj7sia"  # m.cultureclub.emart.com main.*.chunk.js 의 aws_appsync_apiKey
 EM_ENDPOINT = "https://wrihg4edszhmvagptse4t4eggi.appsync-api.ap-northeast-2.amazonaws.com/graphql"
 NOTIFY = True                   # 새로 신청 가능해진 강좌가 있으면 macOS 알림
 DESC_LEN = 70
@@ -207,7 +208,9 @@ def em_key():
             js = S.get(requests.compat.urljoin(base, src), timeout=20).text
             if m := re.search(r"da2-[a-z0-9]{26}", js): return m[0]
         except Exception: continue
-    raise RuntimeError("이마트 API 키를 못 찾았어요 (" + ", ".join(notes) + "). EMART_API_KEY 로 넣어주세요.")
+    # 사이트가 해외 IP를 막아 자동 탐색이 안 될 때: 사이트 JS에 공개돼 있는 클라이언트 키(2026-12 확인값)
+    log("EM 키 자동 탐색 실패 (" + ", ".join(notes) + ") → 저장된 키 사용")
+    return EM_KEY_FALLBACK
 
 def em_seasons():
     m, y = TODAY.month, TODAY.year
