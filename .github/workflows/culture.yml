@@ -15,7 +15,7 @@ concurrency:
 jobs:
   crawl:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
 
@@ -27,20 +27,25 @@ jobs:
 
       - name: 수집 + class/index.html 생성
         env:
-          PUBLIC: "1"
-          SITES: "AK,HD"   # 신세계(타임아웃)·이마트(사이트+API 모두 WAF 403)는 해외 IP 차단 → 맥 또는 국내 runner
+          SITES: "AK,HD"   # 신세계·이마트·롯데는 해외 IP 를 막거나 막을 수 있어서 맥(tools/culture/mac_update.sh)이 07:10 에 돈다
         run: python tools/culture/crawl.py
 
-      # 한 곳이 실패해도 나머지는 반영한다 (실패한 곳은 직전 데이터 유지, 잡은 빨간불)
+      # 한 곳이 실패해도 나머지는 반영한다 (실패한 지점은 직전 데이터 유지, 잡은 빨간불)
+      # 맥과 같은 파일을 건드리지 않게 상태·기록은 체인별 파일. index.html 만 겹치므로 받아온 뒤 다시 만든다.
       - name: 변경분 커밋
         if: always()
         run: |
           git config user.name "culture-bot"
           git config user.email "culture-bot@users.noreply.github.com"
-          git add class/index.html tools/culture/data.json tools/culture/state.json tools/culture/last_run.json || true
-          if git diff --cached --quiet; then
-            echo "변경 없음"
-          else
-            git commit -m "문화센터 강좌 자동 갱신 $(TZ=Asia/Seoul date +%F)"
-            git push
-          fi
+          git add class tools/culture/state tools/culture/runs || true
+          if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
+          git commit -qm "문화센터 강좌 자동 갱신 $(TZ=Asia/Seoul date +%F) (AK·현대)"
+          for i in 1 2 3; do
+            git pull -q --rebase -X theirs origin master
+            python tools/culture/crawl.py --build
+            git add class/index.html
+            git diff --cached --quiet || git commit -qm "문화센터 목록 다시 만듦"
+            git push -q && exit 0
+            sleep 15
+          done
+          exit 1
