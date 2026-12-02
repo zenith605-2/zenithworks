@@ -1,12 +1,11 @@
 {
- "run_at": "2026-12-02 19:51",
+ "run_at": "2026-12-02 20:18",
  "counts": {
   "AK": "skip(82)",
   "HD": "skip(162)",
-  "SS": "skip(80)"
+  "SS": 172,
+  "EM": 147
  },
- "errors": {
-  "EM": "RuntimeError: 이마트 응답 403: [{\"errorType\": \"WAFForbiddenException\", \"message\": \"403 Forbidden\"}]"
- },
+ "errors": {},
  "empty": []
 }

@@ -283,8 +283,9 @@ def main():
     # 새로 생겼거나 신청 가능으로 바뀐 강좌 표시
     sp = HERE / "state.json"
     state = json.loads(sp.read_text()) if sp.exists() else {}
-    fresh, newly_ok = not state, []
+    newly_ok = []
     for k in ("AK", "HD", "SS", "EM"):
+        fresh = not any(s.startswith(k + ":") for s in state)  # 이 사이트 첫 수집이면 전부 '새로 열림'으로 찍지 않는다
         for r in data[k]:
             key = f"{k}:{r[8]}"; ok = bool(OK.search(str(r[6])))
             prev = state.get(key) or {}
@@ -312,7 +313,7 @@ def main():
     log("index.html 갱신 완료. 새로 신청 가능:", len(newly_ok))
     if NOTIFY and newly_ok and sys.platform == "darwin":
         msg = f"{len(newly_ok)}개 새로 신청 가능 — " + ", ".join(newly_ok[:3])
-        subprocess.run(["osascript", "-e", f'display notification {json.dumps(msg)} with title "문화센터"'])
+        subprocess.run(["osascript", "-e", 'on run argv\ndisplay notification (item 1 of argv) with title "문화센터"\nend run', msg])
 
 if __name__ == "__main__":
     main()
