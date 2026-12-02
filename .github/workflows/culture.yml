@@ -4,9 +4,6 @@ on:
   schedule:
     - cron: "40 21 * * *"   # 매일 06:40 KST
   workflow_dispatch: {}
-  push:                      # 임시 시험
-    branches: [culture-class]
-    paths: [".github/workflows/culture.yml"]
 
 permissions:
   contents: write
@@ -31,7 +28,7 @@ jobs:
       - name: 수집 + class/index.html 생성
         env:
           PUBLIC: "1"
-          SITES: "EM"   # 신세계·이마트는 해외 IP를 막아서 맥에서 갱신 (tools/culture/mac_update.sh)
+          SITES: "AK,HD"   # 신세계(타임아웃)·이마트(사이트+API 모두 WAF 403)는 해외 IP 차단 → 맥 또는 국내 runner
         run: python tools/culture/crawl.py
 
       # 한 곳이 실패해도 나머지는 반영한다 (실패한 곳은 직전 데이터 유지, 잡은 빨간불)
