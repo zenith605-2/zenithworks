@@ -4,6 +4,9 @@ on:
   schedule:
     - cron: "40 21 * * *"   # 매일 06:40 KST
   workflow_dispatch: {}
+  push:                      # 임시: 브랜치에서 한 번 시험 실행 (머지 전 제거)
+    branches: [culture-class]
+    paths: [".github/workflows/culture.yml", "tools/culture/crawl.py"]
 
 permissions:
   contents: write
@@ -37,7 +40,7 @@ jobs:
         run: |
           git config user.name "culture-bot"
           git config user.email "culture-bot@users.noreply.github.com"
-          git add class/index.html tools/culture/data.json tools/culture/state.json || true
+          git add class/index.html tools/culture/data.json tools/culture/state.json tools/culture/last_run.json || true
           if git diff --cached --quiet; then
             echo "변경 없음"
           else

@@ -241,12 +241,12 @@ OK = re.compile(r"신청가능|접수중|마감임박|중간신청")
 def main():
     kst = dt.datetime.utcnow() + dt.timedelta(hours=9)
     data = {"updated": kst.strftime("%Y-%m-%d %H:%M")}
-    failed = []
+    failed = []; report = {"run_at": None, "counts": {}, "errors": {}}
     for k, fn in [("AK", ak), ("HD", hd), ("SS", ss), ("EM", em)]:
         try:
-            data[k] = fn(); log(k, len(data[k]), "개")
+            data[k] = fn(); log(k, len(data[k]), "개"); report["counts"][k] = len(data[k])
         except Exception as e:
-            log(k, "실패:", e); failed.append(k)
+            log(k, "실패:", e); failed.append(k); report["errors"][k] = f"{type(e).__name__}: {e}"[:300]
             old = HERE / "data.json"  # 실패한 곳은 직전 데이터 유지
             data[k] = json.loads(old.read_text()).get(k, []) if old.exists() else []
     # 새로 생겼거나 신청 가능으로 바뀐 강좌 표시
@@ -273,6 +273,8 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "index.html").write_text(tpl.replace("/*__DATA__*/null", json.dumps(data, ensure_ascii=False)))
     if warn: log("경고: 데이터가 비어 있는 곳", warn)
+    report["run_at"] = data["updated"]; report["empty"] = warn
+    (HERE / "last_run.json").write_text(json.dumps(report, ensure_ascii=False, indent=1))
     if failed or warn:
         sys.exit(1)  # 페이지는 이미 갱신됨. 워크플로를 빨간불로 만들어 깃허브 알림 메일이 오게 한다
     log("index.html 갱신 완료. 새로 신청 가능:", len(newly_ok))
