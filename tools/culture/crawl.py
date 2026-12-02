@@ -232,7 +232,7 @@ LT_ST = {"접수중": "접수중", "대기접수": "대기", "접수마감": "�
          "기존회원접수": "접수전", "지점문의": "문의"}
 DETAIL_P = HERE / "detail_cache.json"
 DETAIL = json.loads(DETAIL_P.read_text()) if DETAIL_P.exists() else {}
-DETAIL_MAX = int(os.environ.get("DETAIL_MAX", "1500"))   # 한 번 실행에 새로 받을 상세 페이지 수 (천천히 채운다)
+DETAIL_MAX = int(os.environ.get("DETAIL_MAX", "150"))   # 한 번 실행에 새로 받을 상세 페이지 수 (천천히 채운다)
 DETAIL_USED = [0]
 def lt_session():
     global LT_S

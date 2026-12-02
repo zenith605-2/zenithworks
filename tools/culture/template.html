@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>우리 동네 문화센터 · Zenith Works</title>
-<meta name="description" content="롯데·현대·신세계·AK·이마트·롯데마트 문화센터 강좌를 우리 아이 개월수와 동네로 한 번에 찾아보세요. 매일 아침 갱신.">
+<meta name="description" content="AK플라자·현대백화점·신세계·이마트·롯데백화점·롯데마트 문화센터 강좌를 우리 아이 개월수와 동네로 한 번에 찾아보세요. 매일 아침 갱신.">
 <meta property="og:title" content="우리 동네 문화센터 강좌 찾기">
 <meta property="og:description" content="아이 개월수만 넣으면 가까운 백화점·마트 문화센터 수업이 한눈에. 매일 갱신.">
 <meta name="theme-color" content="#fff8f1">
@@ -174,25 +174,93 @@ main{padding-bottom:84px}
 .ca{display:flex;justify-content:space-between;margin-top:4px}
 .ca button{border:0;background:none;color:var(--mute);font-weight:600;font-size:14px;cursor:pointer;padding:10px 4px}
 .ca a{color:var(--acc-ink);font-weight:700;font-size:14px;text-decoration:none;padding:10px 4px}
-@media(prefers-reduced-motion:reduce){.hit{transition:none}}
+/* 위 안내 두 줄 */
+.upd.brands{font-size:min(12px,3.3vw);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.kidbox{margin-top:10px}
+/* 카드 아래 줄: 찜·비교·상세 */
+.cmpb{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 12px;border-radius:12px;font-size:14px;font-weight:700;color:var(--mute);cursor:pointer;user-select:none}
+.cmpb input{width:18px;height:18px;accent-color:var(--acc);margin:0}
+.l4 .go{margin-left:auto}
+.it.cmpon,.ci.cmpon{outline:2px solid var(--acc);outline-offset:-2px}
+.cmpf{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(74px + env(safe-area-inset-bottom));z-index:21;height:48px;padding:0 20px;border-radius:999px;border:0;background:var(--acc);color:#fff;font-weight:800;font-size:15px;box-shadow:0 8px 24px rgb(40 25 10/.3);cursor:pointer;white-space:nowrap}
+.cmpf:disabled{background:var(--ink);color:var(--bg);opacity:.9;cursor:default}
+.cmpf b{background:#fff;color:var(--acc-ink);border-radius:999px;padding:1px 8px;margin-left:4px}
+.cmpf[hidden]{display:none}
+/* 아래 탭 */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(3,1fr);background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:4px max(8px,calc(50% - 360px)) calc(4px + env(safe-area-inset-bottom))}
+.tabbar button{position:relative;border:0;background:none;height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:700;color:var(--mute);cursor:pointer}
+.tabbar button span{font-size:20px;line-height:1}
+.tabbar button[aria-current]{color:var(--acc-ink)}
+.tabbar b{position:absolute;top:6px;left:calc(50% + 8px);background:var(--acc);color:#fff;font-size:11px;border-radius:999px;padding:1px 6px;min-width:18px}
+.tabbar b[hidden]{display:none}
+body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+main{padding-bottom:64px}
+.note{padding-bottom:24px}
+/* 찜·마이 화면 */
+.view{padding-top:6px;padding-bottom:30px}
+.vh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:10px 0 6px}
+.vh h2{font-size:21px;font-weight:800;margin:0;letter-spacing:-.03em}
+.vh span{font-size:14px;color:var(--mute)}.vh b{color:var(--ink)}
+.view .cg{padding:0}
+.ca{align-items:center;gap:4px}
+.ca .cmpb{height:auto;padding:10px 4px}
+.regb{color:var(--ok)!important;font-weight:700!important}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.row2 .big{margin:0;font-size:15px}
+.sec{font-size:16px;font-weight:800;margin:22px 0 8px}.sec small{color:var(--faint);font-weight:600;margin-left:4px}
+.box{background:var(--card);border-radius:18px;padding:14px 16px;box-shadow:var(--shadow)}
+.login{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.login .tg{flex:none;white-space:nowrap}
+.login p{margin:2px 0 0;font-size:13px;color:var(--mute)}.login em{font-style:normal;color:var(--acc-ink);font-weight:700}
+.hint{color:var(--mute);font-size:14px;margin:6px 2px}
+.calh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.calh button{width:40px;height:40px;border:0;border-radius:50%;background:var(--soft);font-size:20px;cursor:pointer}
+.calg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.calg>b{font-size:12px;color:var(--mute);font-weight:600;padding:4px 0}
+.calg>span{position:relative;height:42px;border-radius:10px;font-size:14px;padding-top:4px}
+.calg>span.today{background:var(--acc-soft);color:var(--acc-ink);font-weight:800}
+.calg>span.has{font-weight:700}
+.calg i{position:absolute;left:0;right:0;bottom:5px;display:flex;justify-content:center;gap:2px}
+.calg em{width:6px;height:6px;border-radius:50%}
+.c0,.c0b{background:#ff7a59}.c1,.c1b{background:#2f9e6e}.c2,.c2b{background:#3b82f6}.c3,.c3b{background:#a855f7}.c4,.c4b{background:#f59e0b}.c5,.c5b{background:#ec4899}
+.set label{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-weight:600;font-size:15px}
+.set label small{display:block;font-weight:500;font-size:12px;color:var(--mute)}
+.set input[type=month],.set select{height:40px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:0 8px;font-size:15px}
+.set input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc)}
+.set .big{margin-top:12px;font-size:15px}
+/* 비교 표 */
+.cmpw{overflow-x:auto;padding:0 16px 8px}
+.cmpt{border-collapse:separate;border-spacing:0;min-width:100%;font-size:14px}
+.cmpt th{position:sticky;left:0;background:var(--bg);text-align:left;color:var(--mute);font-weight:600;font-size:13px;padding:10px 8px 10px 0;white-space:nowrap;vertical-align:top}
+.cmpt td{background:var(--card);padding:10px 12px;min-width:150px;max-width:220px;vertical-align:top;border-bottom:1px solid var(--line);word-break:keep-all;line-height:1.45}
+.cmpt tr:first-child td{border-radius:14px 14px 0 0}
+.cmpt td small{color:var(--mute)}
+.cmpt td.best{color:var(--ok);font-weight:800}
+.cmpt td a{display:inline-block;color:var(--acc-ink);font-weight:700;text-decoration:none;padding:6px 0;margin-right:10px}
+.cmpt td button{border:0;background:none;color:var(--mute);font-weight:600;cursor:pointer;padding:6px 0}
+.toast{position:fixed;left:50%;bottom:calc(130px + env(safe-area-inset-bottom));transform:translate(-50%,10px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.2s;z-index:30;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){.hit{transition:none}.toast{transition:none}}
 </style>
 </head>
-<body>
+<body data-view="find">
 <header class="wrap">
   <a class="home" href="../">← Zenith Works</a>
-  <h1>우리 동네 <em>문화센터</em> 수업</h1>
+  <h1>우리 동네 <em>문화센터</em></h1>
   <p class="upd" id="upd"></p>
-  <div class="kidbox">
-    <div class="tabs" role="tablist" aria-label="누구 수업">
-      <button role="tab" id="tabK" aria-selected="true">👶 아이 수업</button>
-      <button role="tab" id="tabA" aria-selected="false">🙋‍♀️ 엄마 수업</button>
-    </div>
-    <div class="agerow" id="agerow">
-      <span class="lb">우리 아이<small id="ageY"></small></span>
-      <span class="step"><button id="am" aria-label="한 달 빼기">−</button><label><input id="age" type="number" inputmode="numeric" min="0" max="160" aria-label="아이 개월수"><span>개월</span></label><button id="ap" aria-label="한 달 더하기">+</button></span>
-    </div>
-  </div>
+  <p class="upd brands" id="brands"></p>
 </header>
+<section id="vFind">
+<div class="wrap"><div class="kidbox">
+  <div class="tabs" role="tablist" aria-label="누구 수업">
+    <button role="tab" id="tabK" aria-selected="true">👶 아이 수업</button>
+    <button role="tab" id="tabA" aria-selected="false">🙋‍♀️ 엄마 수업</button>
+  </div>
+  <div class="agerow" id="agerow">
+    <span class="lb">우리 아이<small id="ageY"></small></span>
+    <span class="step"><button id="am" aria-label="한 달 빼기">−</button><label><input id="age" type="number" inputmode="numeric" min="0" max="160" aria-label="아이 개월수"><span>개월</span></label><button id="ap" aria-label="한 달 더하기">+</button></span>
+  </div>
+</div></div>
 <div class="bar" id="bar"><div class="wrap">
   <div class="top">
     <button class="where" id="where" aria-haspopup="dialog">🏬 <span>지점 고르기</span></button>
@@ -201,23 +269,30 @@ main{padding-bottom:84px}
   <div class="scroll picked" id="picked" role="group" aria-label="고른 지점"></div>
 </div></div>
 <div class="wrap filt">
-  <div class="scroll" id="cats" role="group" aria-label="분야"></div>
+  <div class="scroll" id="cats" role="group" aria-label="분야" hidden></div>
   <div class="scroll days" id="days" role="group" aria-label="요일"></div>
   <div class="scroll days" id="times" role="group" aria-label="시작 시간"></div>
 </div>
 <main class="wrap" id="main"></main>
-<div class="wrap"><p class="note">아이 나이는 강좌명에 적힌 범위(○○개월, ○○년생, 만○세)로 판단해요. 나이가 안 적힌 수업도 함께 보여 드리니 상세 페이지에서 확인해 주세요. 수강료는 사이트 표기 기준이고, 보호자 동반 수업은 2인분 결제일 수 있어요. 사진과 자세한 소개, 신청은 각 문화센터 사이트에서 합니다. 매일 아침 자동으로 갱신돼요.<br>각 백화점·마트의 공식 서비스가 아닌 개인이 만든 페이지입니다. 정보가 다르면 원래 사이트가 맞아요.</p></div>
+</section>
+<section id="vWish" class="wrap view" hidden></section>
+<section id="vMy" class="wrap view" hidden></section>
+<div class="wrap"><p class="note">아이 나이는 강좌명에 적힌 범위(○○개월, ○○년생, 만○세)로 판단해요. 나이가 안 적힌 수업도 함께 보여 드리니 상세 페이지에서 확인해 주세요. 수강료는 사이트 표기 기준이고, 보호자 동반 수업은 2인분 결제일 수 있어요. 사진과 자세한 소개, 신청은 각 문화센터 사이트에서 합니다. 찜·등록한 강좌·설정은 이 기기(브라우저)에만 저장돼요. 매일 아침 자동으로 갱신돼요.<br>각 백화점·마트의 공식 서비스가 아닌 개인이 만든 페이지입니다. 정보가 다르면 원래 사이트가 맞아요.</p></div>
+<button class="cmpf" id="cmpF" hidden>⚖️ 비교하기 <b id="cmpN">0</b></button>
+<nav class="tabbar" aria-label="화면">
+  <button data-view="find" aria-current="page"><span>🔍</span>지점 찾기</button>
+  <button data-view="wish"><span>♡</span>찜한 강좌<b id="wishN" hidden></b></button>
+  <button data-view="my"><span>👤</span>마이 페이지</button>
+</nav>
 <dialog id="dlg" aria-labelledby="dlgT"><div class="sh">
   <div class="shh"><h2 id="dlgT">다닐 지점 고르기</h2><button class="x" id="dlgX" aria-label="닫기">✕</button></div>
   <div class="shb" id="dlgB"></div>
   <div class="shf"><button class="btn2" id="dlgClr">모두 해제</button><button class="btn1" id="dlgOk">수업 보기</button></div>
 </div></dialog>
-<button class="cartf" id="cartF" hidden>🧺 담은 수업 <b id="cartN">0</b></button>
-<dialog id="cdlg" aria-labelledby="cdlgT"><div class="sh">
-  <div class="shh"><h2 id="cdlgT">담은 수업</h2><button class="x" id="cX" aria-label="닫기">✕</button></div>
-  <p class="ctot" id="cT"></p>
-  <div class="shb" id="cB"></div>
-  <div class="shf"><button class="btn2" id="cClr">모두 비우기</button><button class="btn1" id="cCopy">글로 복사</button></div>
+<dialog id="kdlg" aria-labelledby="kdlgT"><div class="sh">
+  <div class="shh"><h2 id="kdlgT">강좌 비교</h2><button class="x" id="kX" aria-label="닫기">✕</button></div>
+  <div class="shb"><div class="cmpw" id="kB"></div></div>
+  <div class="shf"><button class="btn2" id="kClr">비교 비우기</button><button class="btn1" id="kOk">닫기</button></div>
 </div></dialog>
 <script>
 {
@@ -228,6 +303,7 @@ const ICON={move:'🤸',art:'🎨',cook:'🧁',music:'🎵',learn:'📚',play:'�
 const LABEL=Object.fromEntries(IDX.cats);
 const KID_CATS=['play','move','art','music','learn','cook','etc'];
 const MOM_CATS=['move','cook','art','music','beauty','learn','life','play','etc'];
+const SHOW_CATS=false; // 분야 칩은 잠시 숨김 (사용자 요청 12/02)
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS=(()=>{try{return localStorage}catch(e){return null}})();
@@ -256,17 +332,20 @@ function link(st,id){
   if(k==='AK')return`https://culture.akplaza.com/course/detail?store=${code}&sSubject_cd=${id}&expired=F`;
   if(k==='HD'){const[a,b,c]=id.split('/');return`https://www.ehyundai.com/newCulture/CT/CT010100_V.do?stCd=${code}&sqCd=${a}&crsSqNo=${b}&crsCd=${c}`}
   if(k==='SS'){const[y,s,l]=id.split('/');return`https://sacademy.shinsegae.com/sdotcom/web/HP0010P0/HP0010P1.do?yearCode=${y}&smstCode=${s}&storeCode=${code}&lectCode=${l}`}
-  if(k==='EM')return'https://m.cultureclub.emart.com/class/'+id;
-  if(IDX.links&&IDX.links[k])return IDX.links[k].replace('{code}',code).replace('{id}',id);
+  if(k==='EM')return'https://m.cultureclub.emart.com/class/'+encodeURIComponent(id);
+  if(k==='LT'){const[b,y,s,l]=id.split('/');return`https://culture.lotteshopping.com/application/search/view.do?brchCd=${b}&yy=${y}&lectSmsterCd=${s}&lectCd=${l}`}
+  if(k==='LM')return'https://culture.lottemart.com/cu/gus/course/courseinfo/courseview.do?cls_cd='+encodeURIComponent(id);
   return'#';
 }
 const ymd=s=>{const[y,m,d]=s.split('.');return new Date(2000+ +y,m-1,d)};
 const md=d=>`${d.getMonth()+1}/${d.getDate()}`;
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const fromIso=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 // 강좌명 다듬기: [브랜드] 머리말은 작게, 회차·날짜 접두어·휴강 안내·개월수 괄호는 빼고(개월수는 따로 표시)
 function tidy(t){
   let x=t.replace(/^\s*([^\[\]()]{1,14}\]\s*|[\d.\/\s]{1,8}\)\s*)+/,'').replace(/\s*[_\s]\(?[\d.\/]+\s*(개강|진행|휴강)\)?\s*$/,'')
     .replace(/\s*[_\/]?\s*\(?[\d.,\s~]+휴강\)?/g,'').replace(/\s*※.*$/,'').replace(/\s*[_\/]\s*\d+회$/,'')
-    .replace(/\s*[\(（][^()（）]*(개월|년생|세)[^()（）]*[\)）]/g,'').replace(/\s*\d{1,2}[.\/]\d{1,2}\s*$/,'').replace(/\s*[월화수목금토일]요?\s?\d{1,2}:\d{2}\s*$/,'').replace(/[\s*_]+$/,'').trim();
+    .replace(/\s*[\(（][^()（）]*(개월|년생|세)[^()（）]*[\)）]/g,'').replace(/\s*\d{1,2}[.\/]\d{1,2}\s*$/,'').replace(/\s*[월화수목금토일]요?\s?\d{1,2}:\d{2}\s*$/,'').replace(/\[\s*\]|\(\s*\)/g,'').replace(/[\s*_]+$/,'').trim();
   return x||t;
 }
 function split(t){const m=t.match(/^((?:\s*\[[^\]]*\])+)\s*(.+)$/);const[pre,rest]=m?[m[1].replace(/\]\s*\[/g,' · ').replace(/[\[\]]/g,'').trim(),m[2]]:['',t];return[pre,tidy(rest)]}
@@ -275,8 +354,11 @@ function ageText(a){if(!a)return'';if(a[0]===0&&a[1]>=999)return'전 연령';if(
 const km=(a,b)=>{const R=6371,r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lng-a.lng)*r;const h=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
 const STORES=Object.fromEntries(IDX.stores.map(s=>[s.id,s]));
 const SIDOS=[...new Set(IDX.stores.map(s=>s.sido||'기타'))].sort((a,b)=>IDX.stores.filter(s=>s.sido===b).length-IDX.stores.filter(s=>s.sido===a).length);
-const S={sel:(get('cc-stores',null)||[]).filter(id=>STORES[id]),loc:get('cc-loc',null),locName:get('cc-locname',''),
-  who:get('cc-who','k'),age:get('cc-age',36),cat:'all',days:new Set(),tm:new Set(),store:null,ok:get('cc-ok',true),sort:null,q:'',shown:40};
+// 설정: 아이 생년월을 넣어 두면 개월수가 저절로 맞는다
+const SET=Object.assign({birth:'',okOnly:true,who:'k'},get('cc-set',{}));
+const ageFromBirth=b=>{if(!b)return null;const[y,m]=b.split('-').map(Number);return Math.max(0,monthsBorn(y,m,1))};
+const S={sel:(get('cc-stores',null)||[]).filter(id=>STORES[id]),loc:get('cc-loc',null),
+  who:get('cc-who',SET.who),age:ageFromBirth(SET.birth)??get('cc-age',36),cat:'all',days:new Set(),tm:new Set(),store:null,ok:get('cc-ok',SET.okOnly),sort:null,q:'',shown:40,view:'find'};
 const CACHE={};
 async function load(ids){
   await Promise.all(ids.filter(id=>!CACHE[id]).map(async id=>{
@@ -290,30 +372,51 @@ async function load(ids){
 }
 {const su=IDX.site_updated||{};const day=(IDX.updated||'').slice(0,10);
  const stale=Object.entries(su).filter(([k,v])=>v&&v.slice(0,10)!==day).map(([k,v])=>CH[k]+' '+v.slice(5,10).replace('-','/'));
- const nb=new Set(IDX.stores.map(s=>s.c)).size;
- $('upd').textContent=`${nb}개 브랜드 ${IDX.stores.length}개 지점 · ${(IDX.updated||'').slice(5,10).replace('-','/')} 갱신`+(stale.length?` (${stale.join(', ')} 기준)`:'');}
+ const chains=[...new Set(IDX.stores.map(s=>s.c))];
+ $('upd').textContent=`${chains.length}개 브랜드 · ${IDX.stores.length}개 지점 · ${(IDX.updated||'').slice(5,10).replace('-','/')} 갱신`+(stale.length?` (${stale.join(', ')} 기준)`:'');
+ $('brands').textContent=`(${chains.map(c=>CH[c]).join(' · ')})`;}
 const dist=st=>S.loc&&st.lat?km(S.loc,st):null;
-function whereLabel(){
-  if(!S.sel.length)return'지점 고르기';
-  const n=S.sel.map(id=>STORES[id].n);return n.length<=2?n.join('·'):`${n[0]} 외 ${n.length-1}곳`;
-}
-const nearest=()=>S.loc?IDX.stores.filter(s=>s.lat).sort((a,b)=>km(S.loc,a)-km(S.loc,b))[0]:null;
-function setTab(){$('tabK').setAttribute('aria-selected',S.who==='k');$('tabA').setAttribute('aria-selected',S.who==='a');$('agerow').hidden=S.who!=='k'}
-function catPass(c){return S.cat==='all'||c.cat===S.cat}
-function whoPass(c){
-  if(S.who==='a')return c.aud==='a';
-  if(c.aud==='a')return false;
-  return!c.age||(S.age>=c.age[0]&&S.age<=c.age[1]);
-}
 const TIMES=[[0,10,'~10시'],[10,12,'10~12시'],[12,14,'12~14시'],[14,16,'14~16시'],[16,18,'16~18시'],[18,24,'18시~']];
 const hourOf=c=>{const m=/^(\d{1,2}):/.exec(c.time||'');return m?+m[1]:null};
 const inSlot=(c,i)=>{const h=hourOf(c);return h!=null&&h>=TIMES[i][0]&&h<TIMES[i][1]};
 const dayPass=(c,days=S.days)=>!days.size||[...days].some(d=>c.day.includes(d));
 const timePass=(c,tm=S.tm)=>!tm.size||[...tm].some(i=>inSlot(c,i));
+function setTab(){$('tabK').setAttribute('aria-selected',S.who==='k');$('tabA').setAttribute('aria-selected',S.who==='a');$('agerow').hidden=S.who!=='k'}
+function catPass(c){return!SHOW_CATS||S.cat==='all'||c.cat===S.cat}
+function whoPass(c){
+  if(S.who==='a')return c.aud==='a';
+  if(c.aud==='a')return false;
+  return!c.age||(S.age>=c.age[0]&&S.age<=c.age[1]);
+}
+// ── 찜·등록·비교 (이 기기에만 저장) ──
+let WISH=get('cc-cart',{}),REG=get('cc-reg',{});const SEEN={},CMP=new Map();
+const ckey=c=>c.st.id+'|'+c.id;
+function snap(c){const one=c.n<=1;return{s:c.st.id,id:c.id,name:c.name,pre:c.pre,day:c.day,time:c.time,n:c.n,
+  when:c.day?`${c.day} ${c.time}`:'일정 여러 개',per:c.noPer?'기간은 상세에서':one?`${md(c.start)} 하루`:`${md(c.start)}~${md(c.end)} · ${c.n}회`,
+  sd:c.noPer?'':iso(c.start),ed:c.noPer?'':iso(c.end),fee:c.fee,url:link(c.st,c.id),age:c.age?ageText(c.age):'',stat:ST_LABEL[c.sc],at:Date.now()}}
+const saveWish=()=>{put('cc-cart',WISH);badges()},saveReg=()=>put('cc-reg',REG);
+function badges(){const n=Object.keys(WISH).length;$('wishN').hidden=!n;$('wishN').textContent=n;
+  $('cmpF').hidden=!CMP.size||S.view==='my';$('cmpN').textContent=CMP.size;$('cmpF').disabled=CMP.size<2;
+  $('cmpF').firstChild.textContent=CMP.size<2?'⚖️ 하나 더 고르면 비교 ':'⚖️ 비교하기 '}
+const feeTxt=v=>v.fee?v.fee.toLocaleString()+'원':'무료';
 function hello(){
   $('cats').innerHTML=$('days').innerHTML=$('times').innerHTML=$('picked').innerHTML='';
   $('main').innerHTML=`<div class="hello"><h2>어느 문화센터 수업을 볼까요?</h2><p>다니기 편한 백화점·마트 지점을 골라 주세요.</p>
   <button class="big pri" id="pick1">지점 고르기</button></div>`;
+}
+function card(c){
+  const st=c.st;const d=dist(st);const one=c.n<=1;
+  const when=c.day?`${c.day} ${c.time.split('~')[0]}`:'일정 여러 개';
+  const period=c.noPer?`${c.n>1?c.n+'회 · ':''}기간은 상세에서`:one?`${md(c.start)} 하루`:`${md(c.start)}~${md(c.end)} · ${c.n}회`;
+  const key=ckey(c);SEEN[key]=c;const w=!!WISH[key],k=CMP.has(key);
+  return`<article class="it${k?' cmpon':''}"><a class="hit" href="${esc(link(st,c.id))}" target="_blank" rel="noopener">
+  <div class="l1"><span class="dot" style="background:var(--${st.c})"></span><span class="br">${CH[st.c]} ${esc(st.n)}</span>${d!=null?`<span class="km">· ${d<1?Math.round(d*1000)+'m':d.toFixed(1)+'km'}</span>`:''}${c.isNew?'<span class="new">새로 열림</span>':''}<span class="st ${c.sc}">${ST_LABEL[c.sc]}</span></div>
+  <h3 class="tt" title="${esc(c.t)}">${c.pre?`<span class="pre-t">${esc(c.pre)}</span>`:''}${esc(c.name)}</h3>
+  <div class="l3"><span class="pill when">${esc(when)}</span><span class="pill">${period}</span>${S.who==='k'&&c.age?`<span class="pill age">${ageText(c.age)}</span>`:''}
+  <span class="fee">${c.fee?c.fee.toLocaleString()+'원':'무료'}${!one&&c.fee?`<small>회당 ${Math.round(c.fee/c.n).toLocaleString()}원</small>`:''}</span></div></a>
+  <div class="l4"><button class="cartb" data-ck="${esc(key)}" aria-pressed="${w}">${w?'♥ 찜했어요':'♡ 찜'}</button>
+  <label class="cmpb"><input type="checkbox" data-cmp="${esc(key)}"${k?' checked':''}> 비교</label>
+  <a class="go" href="${esc(link(st,c.id))}" target="_blank" rel="noopener">상세 보기 ›</a></div></article>`;
 }
 async function render(keep){
   setTab();
@@ -324,11 +427,10 @@ async function render(keep){
   const sort=S.sort||'start';
   const q=S.q.toLowerCase();
   const base=S.sel.flatMap(id=>CACHE[id]).filter(c=>c.end>=today&&(!S.ok||c.sc==='ok'||c.sc==='wait')&&whoPass(c)&&(!q||(c.t+' '+c.tch).toLowerCase().includes(q)));
-  const cc={};base.forEach(c=>cc[c.cat]=(cc[c.cat]||0)+1);
-  const order=(S.who==='k'?KID_CATS:MOM_CATS).filter(k=>cc[k]||S.cat===k);
-  if(S.cat!=='all'&&!order.includes(S.cat))S.cat='all';
-  $('cats').innerHTML=`<button class="chip" data-cat="all" aria-pressed="${S.cat==='all'}">전체 <small>${base.length.toLocaleString()}</small></button>`+
-    order.map(k=>`<button class="chip" data-cat="${k}" aria-pressed="${S.cat===k}"><span class="ic">${ICON[k]}</span>${LABEL[k]} <small>${(cc[k]||0).toLocaleString()}</small></button>`).join('');
+  if(SHOW_CATS){const cc={};base.forEach(c=>cc[c.cat]=(cc[c.cat]||0)+1);
+    const order=(S.who==='k'?KID_CATS:MOM_CATS).filter(k=>cc[k]||S.cat===k);
+    $('cats').innerHTML=`<button class="chip" data-cat="all" aria-pressed="${S.cat==='all'}">전체 <small>${base.length.toLocaleString()}</small></button>`+
+      order.map(k=>`<button class="chip" data-cat="${k}" aria-pressed="${S.cat===k}"><span class="ic">${ICON[k]}</span>${LABEL[k]} <small>${(cc[k]||0).toLocaleString()}</small></button>`).join('');}
   const byCat=base.filter(catPass);
   const dc=d=>byCat.filter(c=>timePass(c)&&c.day.includes(d)).length;
   $('days').innerHTML='<span class="lbl">요일</span>'+DAYS.map(d=>{const n=dc(d),on=S.days.has(d);return`<button class="chip" data-day="${d}" aria-pressed="${on}" ${n||on?'':'disabled'}>${d} <small>${n}</small></button>`}).join('');
@@ -339,7 +441,6 @@ async function render(keep){
   if(S.store&&!S.sel.includes(S.store))S.store=null;
   $('picked').innerHTML=(S.sel.length>1?`<button class="chip" data-store="" aria-pressed="${!S.store}">모든 지점 <small>${byDay.length.toLocaleString()}</small></button>`:'')+
     S.sel.map(id=>STORES[id]).map(st=>`<button class="chip" data-store="${st.id}" aria-pressed="${S.store===st.id}"><span class="dot" style="background:var(--${st.c})"></span>${CH[st.c]} ${esc(st.n)} <small>${sc[st.id]||0}</small></button>`).join('');
-  const storeRow='';
   let L=byDay.filter(c=>!S.store||c.st.id===S.store);
   const per1=c=>c.fee/c.n;const dd=c=>dist(c.st)??9999;
   const by={start:(a,b)=>(b.isNew-a.isNew)||a.start-b.start||a.time.localeCompare(b.time),
@@ -349,21 +450,10 @@ async function render(keep){
   const head=`<div class="sumrow"><span><strong>${L.length.toLocaleString()}</strong>개 수업${S.who==='k'?` · ${S.age}개월`:''}</span><span class="r">
     <button class="tg" id="okT" aria-pressed="${S.ok}">${S.ok?'✓ ':''}신청 가능만</button>
     <select class="tg" id="sortT" aria-label="정렬">${S.loc?`<option value="near"${sort==='near'?' selected':''}>가까운 순</option>`:''}<option value="start"${sort==='start'?' selected':''}>개강 빠른 순</option><option value="time"${sort==='time'?' selected':''}>요일·시간 순</option><option value="price"${sort==='price'?' selected':''}>회당 싼 순</option></select></span></div>`;
-  const items=L.slice(0,S.shown).map(c=>{
-    const st=c.st;const d=dist(st);const one=c.n<=1;
-    const when=c.day?`${c.day} ${c.time.split('~')[0]}`:'일정 여러 개';
-    const period=c.noPer?`${c.n>1?c.n+'회 · ':''}기간은 상세에서`:one?`${md(c.start)} 하루`:`${md(c.start)}~${md(c.end)} · ${c.n}회`;
-    const key=ckey(c);SEEN[key]=c;const inCart=!!CART[key];
-    return`<article class="it"><a class="hit" href="${esc(link(st,c.id))}" target="_blank" rel="noopener">
-    <div class="l1"><span class="dot" style="background:var(--${st.c})"></span><span class="br">${CH[st.c]} ${esc(st.n)}</span>${d!=null?`<span class="km">· ${d<1?Math.round(d*1000)+'m':d.toFixed(1)+'km'}</span>`:''}${c.isNew?'<span class="new">새로 열림</span>':''}<span class="st ${c.sc}">${ST_LABEL[c.sc]}</span></div>
-    <h3 class="tt" title="${esc(c.t)}">${c.pre?`<span class="pre-t">${esc(c.pre)}</span>`:''}${esc(c.name)}</h3>
-    <div class="l3"><span class="pill when">${esc(when)}</span><span class="pill">${period}</span>${S.who==='k'&&c.age?`<span class="pill age">${ageText(c.age)}</span>`:''}
-    <span class="fee">${c.fee?c.fee.toLocaleString()+'원':'무료'}${!one&&c.fee?`<small>회당 ${Math.round(c.fee/c.n).toLocaleString()}원</small>`:''}</span></div></a>
-    <div class="l4"><button class="cartb" data-ck="${esc(key)}" aria-pressed="${inCart}">${inCart?'🧺 담았어요':'＋ 담기'}</button><a class="go" href="${esc(link(st,c.id))}" target="_blank" rel="noopener">신청하러 가기 ›</a></div></article>`}).join('');
-  $('main').innerHTML=storeRow+head+(L.length?`<div class="list">${items}</div>${L.length>S.shown?`<button class="more" id="more">수업 더 보기 (${(L.length-S.shown).toLocaleString()}개 남음)</button>`:''}`
-    :`<div class="empty"><b>🧸</b>조건에 맞는 수업이 없어요.<br>${S.ok?"'신청 가능만'을 끄거나 ":''}요일·분야를 바꿔 보세요.${S.who==='k'?'<br>개월수를 한두 달 바꿔 봐도 좋아요.':''}</div>`);
+  $('main').innerHTML=head+(L.length?`<div class="list">${L.slice(0,S.shown).map(card).join('')}</div>${L.length>S.shown?`<button class="more" id="more">수업 더 보기 (${(L.length-S.shown).toLocaleString()}개 남음)</button>`:''}`
+    :`<div class="empty"><b>🧸</b>조건에 맞는 수업이 없어요.<br>${S.ok?"'신청 가능만'을 끄거나 ":''}요일·시간을 바꿔 보세요.${S.who==='k'?'<br>개월수를 한두 달 바꿔 봐도 좋아요.':''}</div>`);
 }
-// 지점 시트: 시·도 → 그 지역 시·군·구별 실제 지점. 지점은 눌러야만 골라진다.
+// ── 지점 시트: 맨 앞 '내 근처', 그다음 시·도 → 시·군·구별 실제 지점. 지점은 눌러야만 골라진다 ──
 let sheetSido=null,PEND=new Set();
 function sheet(msg){
   if(!sheetSido)sheetSido=(PEND.size&&STORES[[...PEND][0]].sido)||SIDOS[0];
@@ -403,44 +493,115 @@ $('dlgB').addEventListener('change',e=>{if(e.target.type!=='checkbox')return;e.t
 $('dlgClr').onclick=()=>{PEND.clear();sheet()};
 $('dlgX').onclick=()=>$('dlg').close();
 $('dlgOk').onclick=()=>{S.store=null;S.sel=IDX.stores.map(s=>s.id).filter(id=>PEND.has(id));put('cc-stores',S.sel);$('dlg').close();render()};
-// 담은 수업 (이 기기에만 저장)
-let CART=get('cc-cart',{});const SEEN={};
-const ckey=c=>c.st.id+'|'+c.id;
-function snap(c){const one=c.n<=1;return{s:c.st.id,id:c.id,name:c.name,pre:c.pre,when:c.day?`${c.day} ${c.time}`:'일정 여러 개',
-  per:c.noPer?'기간은 상세에서':one?`${md(c.start)} 하루`:`${md(c.start)}~${md(c.end)} · ${c.n}회`,fee:c.fee,url:link(c.st,c.id),age:c.age?ageText(c.age):'',at:Date.now()}}
-function cartBtn(){const n=Object.keys(CART).length;$('cartF').hidden=!n;$('cartN').textContent=n}
-function toggleCart(key){if(CART[key])delete CART[key];else if(SEEN[key])CART[key]=snap(SEEN[key]);put('cc-cart',CART);cartBtn()}
-function cartView(){
-  const items=Object.entries(CART).sort((a,b)=>a[1].s.localeCompare(b[1].s)||a[1].at-b[1].at);
+$('where').onclick=()=>openSheet();
+// ── 비교 팝업 ──
+function compare(){
+  const L=[...CMP.values()];
+  const rows=[['지점',v=>{const st=STORES[v.s]||{c:'',n:v.s};const d=dist(st);return`<span class="dot" style="background:var(--${st.c})"></span> ${CH[st.c]||''} ${esc(st.n)}${d!=null?`<br><small>${d.toFixed(1)}km</small>`:''}`}],
+    ['수업',v=>`<b>${esc(v.name)}</b>${v.pre?`<br><small>${esc(v.pre)}</small>`:''}`],
+    ['요일·시간',v=>esc(v.when)],['기간',v=>esc(v.per)],['대상',v=>esc(v.age||'—')],
+    ['수강료',v=>`<b>${feeTxt(v)}</b>`],['회당',v=>v.fee&&v.n>1?Math.round(v.fee/v.n).toLocaleString()+'원':'—'],['상태',v=>esc(v.stat||'')],
+    ['',v=>`<a href="${esc(v.url)}" target="_blank" rel="noopener">상세 보기 ›</a><button data-uncmp="${esc(v.s+'|'+v.id)}">빼기</button>`]];
+  const cheap=Math.min(...L.filter(v=>v.fee).map(v=>v.fee/Math.max(1,v.n)));
+  $('kB').innerHTML=`<table class="cmpt"><tbody>${rows.map(([h,f])=>`<tr><th>${h}</th>${L.map(v=>`<td${h==='회당'&&v.fee&&v.fee/Math.max(1,v.n)===cheap&&L.length>1?' class="best"':''}>${f(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+$('cmpF').onclick=()=>{if(CMP.size<2)return;compare();$('kdlg').showModal()};
+$('kX').onclick=$('kOk').onclick=()=>$('kdlg').close();
+$('kClr').onclick=()=>{CMP.clear();$('kdlg').close();badges();refresh()};
+$('kB').addEventListener('click',e=>{const b=e.target.closest('[data-uncmp]');if(!b)return;CMP.delete(b.dataset.uncmp);badges();if(CMP.size<2){$('kdlg').close();refresh()}else compare()});
+// ── 찜한 강좌 화면 ──
+function wishView(){
+  const items=Object.entries(WISH).sort((a,b)=>a[1].s.localeCompare(b[1].s)||a[1].at-b[1].at);
   const by={};items.forEach(([k,v])=>{(by[v.s]=by[v.s]||[]).push([k,v])});
   const total=items.reduce((a,[k,v])=>a+(v.fee||0),0);
-  $('cB').innerHTML=items.length?Object.entries(by).map(([sid,L])=>{const st=STORES[sid]||{c:'',n:sid};return`<div class="cg"><h3><span class="dot" style="background:var(--${st.c})"></span>${CH[st.c]||''} ${esc(st.n)}</h3>
-    ${L.map(([k,v])=>`<div class="ci"><div class="cn">${v.pre?`<small>${esc(v.pre)}</small>`:''}${esc(v.name)}</div>
-    <div class="cm"><span class="pill when">${esc(v.when)}</span><span class="pill">${esc(v.per)}</span>${v.age?`<span class="pill age">${esc(v.age)}</span>`:''}<b>${v.fee?v.fee.toLocaleString()+'원':'무료'}</b></div>
-    <div class="ca"><button data-rm="${esc(k)}">빼기</button><a href="${esc(v.url)}" target="_blank" rel="noopener">신청하러 가기 ›</a></div></div>`).join('')}</div>`}).join('')
-    :`<div class="empty" style="margin:0 16px"><b>🧺</b>아직 담은 수업이 없어요.<br>마음에 드는 수업의 '＋ 담기'를 눌러 보세요.</div>`;
-  $('cT').innerHTML=items.length?`${items.length}개 · 합계 <b>${total.toLocaleString()}원</b>`:'';
-  $('cCopy').disabled=$('cClr').disabled=!items.length;
+  $('vWish').innerHTML=`<div class="vh"><h2>찜한 강좌</h2>${items.length?`<span>${items.length}개 · 합계 <b>${total.toLocaleString()}원</b></span>`:''}</div>`+
+    (items.length?Object.entries(by).map(([sid,L])=>{const st=STORES[sid]||{c:'',n:sid};return`<div class="cg"><h3><span class="dot" style="background:var(--${st.c})"></span>${CH[st.c]||''} ${esc(st.n)}</h3>
+    ${L.map(([k,v])=>`<div class="ci${CMP.has(k)?' cmpon':''}"><div class="cn">${v.pre?`<small>${esc(v.pre)}</small>`:''}${esc(v.name)}</div>
+    <div class="cm"><span class="pill when">${esc(v.when)}</span><span class="pill">${esc(v.per)}</span>${v.age?`<span class="pill age">${esc(v.age)}</span>`:''}<b>${feeTxt(v)}</b></div>
+    <div class="ca"><button data-rm="${esc(k)}">빼기</button><label class="cmpb"><input type="checkbox" data-cmpw="${esc(k)}"${CMP.has(k)?' checked':''}> 비교</label>
+    <button class="regb" data-reg="${esc(k)}">✓ 등록했어요</button><a href="${esc(v.url)}" target="_blank" rel="noopener">상세 ›</a></div></div>`).join('')}</div>`}).join('')+
+    `<div class="row2"><button class="big sec" id="wCopy">글로 복사 (카톡 공유)</button><button class="big sec" id="wClr">모두 비우기</button></div>`
+    :`<div class="empty"><b>♡</b>아직 찜한 강좌가 없어요.<br>지점 찾기에서 마음에 드는 수업의 '♡ 찜'을 눌러 보세요.</div>`);
 }
-$('cartF').onclick=()=>{cartView();$('cdlg').showModal()};
-$('cX').onclick=()=>$('cdlg').close();
-$('cdlg').addEventListener('close',()=>render(true));
-$('cB').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;delete CART[b.dataset.rm];put('cc-cart',CART);cartBtn();cartView()});
-$('cClr').onclick=()=>{if(!confirm('담은 수업을 모두 비울까요?'))return;CART={};put('cc-cart',CART);cartBtn();cartView()};
-$('cCopy').onclick=async()=>{
-  const txt=Object.values(CART).map(v=>{const st=STORES[v.s]||{c:'',n:v.s};return`[${CH[st.c]||''} ${st.n}] ${v.name}\n${v.when} · ${v.per} · ${v.fee?v.fee.toLocaleString()+'원':'무료'}\n${v.url}`}).join('\n\n');
-  try{await navigator.clipboard.writeText(txt);$('cCopy').textContent='복사했어요 ✓'}catch(e){prompt('아래 글을 복사해 주세요',txt)}
-  setTimeout(()=>$('cCopy').textContent='글로 복사',1500);
-};
-$('where').onclick=()=>openSheet();
+$('vWish').addEventListener('click',async e=>{
+  const rm=e.target.closest('[data-rm]');if(rm){delete WISH[rm.dataset.rm];saveWish();wishView();return}
+  const rg=e.target.closest('[data-reg]');if(rg){const v=WISH[rg.dataset.reg];REG[rg.dataset.reg]={...v,regAt:Date.now()};delete WISH[rg.dataset.reg];saveReg();saveWish();wishView();toast('마이 페이지 › 등록한 강좌에 넣었어요');return}
+  if(e.target.id==='wClr'){if(confirm('찜한 강좌를 모두 비울까요?')){WISH={};saveWish();wishView()}return}
+  if(e.target.id==='wCopy'){const txt=Object.values(WISH).map(v=>{const st=STORES[v.s]||{c:'',n:v.s};return`[${CH[st.c]||''} ${st.n}] ${v.name}\n${v.when} · ${v.per} · ${feeTxt(v)}\n${v.url}`}).join('\n\n');
+    try{await navigator.clipboard.writeText(txt);toast('복사했어요. 카톡에 붙여 넣으세요')}catch(_){prompt('아래 글을 복사해 주세요',txt)}}
+});
+$('vWish').addEventListener('change',e=>{const k=e.target.dataset.cmpw;if(!k)return;e.target.checked?CMP.set(k,WISH[k]):CMP.delete(k);badges();e.target.closest('.ci').classList.toggle('cmpon',e.target.checked)});
+// ── 마이 페이지: 로그인(준비 중)·내 캘린더·등록한 강좌·지난 강좌·설정 ──
+let calM=new Date(today.getFullYear(),today.getMonth(),1);
+function sessions(v,y,m){ // 그 달의 수업 날짜
+  if(!v.sd||!v.ed)return[];const s=fromIso(v.sd),e=fromIso(v.ed);const ds=(v.day||'').split(',').map(d=>(DAYS.indexOf(d)+1)%7).filter(x=>x>=0);
+  const out=[];const last=new Date(y,m+1,0).getDate();
+  for(let d=1;d<=last;d++){const t=new Date(y,m,d);if(t>=s&&t<=e&&(ds.length?ds.includes(t.getDay()):+t===+s))out.push(d)}
+  return out;
+}
+function myView(){
+  const regs=Object.entries(REG).sort((a,b)=>(a[1].sd||'').localeCompare(b[1].sd||''));
+  const t=iso(today);const cur=regs.filter(([k,v])=>!v.ed||v.ed>=t),past=regs.filter(([k,v])=>v.ed&&v.ed<t);
+  const y=calM.getFullYear(),m=calM.getMonth();const first=(new Date(y,m,1).getDay()+6)%7,last=new Date(y,m+1,0).getDate();
+  const marks={};cur.concat(past).forEach(([k,v],i)=>sessions(v,y,m).forEach(d=>{(marks[d]=marks[d]||[]).push(i%6)}));
+  const cells=Array(first).fill('<span></span>').concat(Array.from({length:last},(_,i)=>{const d=i+1;const isT=y===today.getFullYear()&&m===today.getMonth()&&d===today.getDate();
+    return`<span class="${isT?'today':''}${marks[d]?' has':''}">${d}${marks[d]?`<i>${marks[d].slice(0,3).map(c=>`<em class="c${c}"></em>`).join('')}</i>`:''}</span>`})).join('');
+  const regItem=([k,v],i,isPast)=>{const st=STORES[v.s]||{c:'',n:v.s};return`<div class="ci"><div class="cn"><small><span class="dot c${i%6}b"></span> ${CH[st.c]||''} ${esc(st.n)}</small>${esc(v.name)}</div>
+    <div class="cm"><span class="pill when">${esc(v.when)}</span><span class="pill">${esc(v.per)}</span><b>${feeTxt(v)}</b></div>
+    <div class="ca"><button data-unreg="${esc(k)}">${isPast?'기록 지우기':'등록 취소'}</button><a href="${esc(v.url)}" target="_blank" rel="noopener">상세 ›</a></div></div>`};
+  const bm=SET.birth;
+  $('vMy').innerHTML=`<div class="vh"><h2>마이 페이지</h2></div>
+  <div class="box login"><div><b>로그인</b><p>로그인하면 내가 등록한 강좌를 다른 기기에서도 볼 수 있어요. <em>준비 중</em></p></div><button class="tg" disabled>로그인</button></div>
+  <h3 class="sec">📅 내 캘린더</h3>
+  <div class="box cal"><div class="calh"><button id="calP" aria-label="이전 달">‹</button><b>${y}년 ${m+1}월</b><button id="calN" aria-label="다음 달">›</button></div>
+  <div class="calg">${DAYS.map(d=>`<b>${d}</b>`).join('')}${cells}</div>${regs.length?'':'<p class="hint">찜한 강좌에서 ‘✓ 등록했어요’를 누르면 수업 날짜가 여기에 표시돼요.</p>'}</div>
+  <h3 class="sec">✅ 등록한 강좌 <small>${cur.length}</small></h3>
+  ${cur.length?cur.map((x,i)=>regItem(x,i,false)).join(''):'<p class="hint">아직 없어요.</p>'}
+  <h3 class="sec">🗂️ 지난 강좌 <small>${past.length}</small></h3>
+  ${past.length?past.map((x,i)=>regItem(x,cur.length+i,true)).join(''):'<p class="hint">끝난 강좌가 여기로 옮겨져요.</p>'}
+  <h3 class="sec">⚙️ 설정</h3>
+  <div class="box set">
+    <label><span>아이 생년월<small>넣어 두면 개월수가 저절로 맞춰져요</small></span><input type="month" id="sBirth" value="${esc(bm)}" max="${iso(today).slice(0,7)}"></label>
+    <label><span>처음 볼 탭</span><select id="sWho"><option value="k"${SET.who==='k'?' selected':''}>아이 수업</option><option value="a"${SET.who==='a'?' selected':''}>엄마 수업</option></select></label>
+    <label><span>신청 가능한 수업만 보기</span><input type="checkbox" id="sOk"${SET.okOnly?' checked':''}></label>
+    <button class="big sec" id="sReset">찜·등록 기록 모두 지우기</button>
+  </div>`;
+}
+$('vMy').addEventListener('click',e=>{
+  if(e.target.id==='calP'){calM=new Date(calM.getFullYear(),calM.getMonth()-1,1);myView();return}
+  if(e.target.id==='calN'){calM=new Date(calM.getFullYear(),calM.getMonth()+1,1);myView();return}
+  const u=e.target.closest('[data-unreg]');if(u){delete REG[u.dataset.unreg];saveReg();myView();return}
+  if(e.target.id==='sReset'&&confirm('찜한 강좌와 등록한 강좌 기록을 모두 지울까요?')){WISH={};REG={};saveWish();saveReg();myView()}
+});
+$('vMy').addEventListener('change',e=>{
+  if(e.target.id==='sBirth'){SET.birth=e.target.value;const a=ageFromBirth(SET.birth);if(a!=null){S.age=a;put('cc-age',a)}}
+  if(e.target.id==='sWho'){SET.who=e.target.value;S.who=SET.who;put('cc-who',S.who)}
+  if(e.target.id==='sOk'){SET.okOnly=e.target.checked;S.ok=SET.okOnly;put('cc-ok',S.ok)}
+  put('cc-set',SET);toast('저장했어요');
+});
+// ── 화면 전환 ──
+function setView(v){
+  S.view=v;document.body.dataset.view=v;
+  $('vFind').hidden=v!=='find';$('vWish').hidden=v!=='wish';$('vMy').hidden=v!=='my';
+  document.querySelectorAll('.tabbar button').forEach(b=>b.toggleAttribute('aria-current',b.dataset.view===v));
+  if(v==='wish')wishView();if(v==='my')myView();if(v==='find')render(true);
+  badges();window.scrollTo(0,0);
+}
+const refresh=()=>S.view==='wish'?wishView():S.view==='find'?render(true):myView();
+document.querySelector('.tabbar').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b)setView(b.dataset.view)});
+let tt;function toast(msg){let el=$('toast');if(!el){el=document.createElement('div');el.id='toast';el.className='toast';document.body.append(el)}el.textContent=msg;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),1800)}
+// ── 지점 찾기 화면 이벤트 ──
 $('main').addEventListener('click',e=>{
   if(e.target.id==='pick1'){openSheet();return}
-  const cb=e.target.closest('[data-ck]');if(cb){toggleCart(cb.dataset.ck);const on=!!CART[cb.dataset.ck];cb.setAttribute('aria-pressed',on);cb.textContent=on?'🧺 담았어요':'＋ 담기';return}
   if(e.target.id==='more'){S.shown+=40;render(true);return}
   if(e.target.closest('#okT')){S.ok=!S.ok;put('cc-ok',S.ok);render();return}
-  const sb=e.target.closest('[data-store]');if(sb){S.store=sb.dataset.store||null;render()}
+  const cb=e.target.closest('[data-ck]');if(cb){const k=cb.dataset.ck;if(WISH[k])delete WISH[k];else if(SEEN[k])WISH[k]=snap(SEEN[k]);saveWish();const on=!!WISH[k];cb.setAttribute('aria-pressed',on);cb.textContent=on?'♥ 찜했어요':'♡ 찜';if(on)toast('찜했어요 · 아래 ‘찜한 강좌’에서 볼 수 있어요');return}
 });
-$('main').addEventListener('change',e=>{if(e.target.id==='sortT'){S.sort=e.target.value;render()}});
+$('main').addEventListener('change',e=>{
+  if(e.target.id==='sortT'){S.sort=e.target.value;render();return}
+  const k=e.target.dataset.cmp;if(k){if(e.target.checked){if(CMP.size>=4){e.target.checked=false;toast('비교는 4개까지 할 수 있어요');return}CMP.set(k,snap(SEEN[k]))}else CMP.delete(k);
+    e.target.closest('.it').classList.toggle('cmpon',e.target.checked);badges()}
+});
 $('cats').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;S.cat=b.dataset.cat;render()});
 $('days').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b)return;const d=b.dataset.day;S.days.has(d)?S.days.delete(d):S.days.add(d);render()});
 $('times').addEventListener('click',e=>{const b=e.target.closest('[data-tm]');if(!b)return;const i=+b.dataset.tm;S.tm.has(i)?S.tm.delete(i):S.tm.add(i);render()});
@@ -449,14 +610,14 @@ let qt;$('q').addEventListener('input',e=>{clearTimeout(qt);qt=setTimeout(()=>{S
 const setAge=v=>{S.age=Math.max(0,Math.min(160,v|0));put('cc-age',S.age);render()};
 $('age').addEventListener('change',e=>setAge(+e.target.value));
 $('am').onclick=()=>setAge(S.age-1);$('ap').onclick=()=>setAge(S.age+1);
-$('tabK').onclick=()=>{S.who='k';put('cc-who','k');S.cat='all';render()};
-$('tabA').onclick=()=>{S.who='a';put('cc-who','a');S.cat='all';render()};
+$('tabK').onclick=()=>{S.who='k';put('cc-who','k');render()};
+$('tabA').onclick=()=>{S.who='a';put('cc-who','a');render()};
 // 끝까지 넘기면 흐림 없앰
 const edge=el=>el.classList.toggle('end',el.scrollLeft+el.clientWidth>=el.scrollWidth-4);
 document.addEventListener('scroll',e=>{if(e.target.classList&&e.target.classList.contains('scroll'))edge(e.target)},true);
 new MutationObserver(()=>document.querySelectorAll('.scroll').forEach(edge)).observe(document.body,{childList:true,subtree:true});
 new IntersectionObserver(([e])=>$('bar').classList.toggle('stuck',e.intersectionRatio<1),{threshold:1,rootMargin:'-1px 0px 0px 0px'}).observe($('bar'));
-cartBtn();
+badges();
 render();
 }
 </script>
