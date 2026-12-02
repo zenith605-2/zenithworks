@@ -939,11 +939,11 @@ $('vMy').addEventListener('change',e=>{
   put('cc-set',SET);toast('저장했어요');
 });
 // ── 결제한 강좌 추가: 고른 지점 강좌를 이름으로 찾아 넣는다 (찜과 별개) ──
-let regKid=0;
-async function openRegAdd(){regKid=Math.min(regKid,Math.max(0,KIDS.length-1));
+let regKid=-1; // -1 = 나(엄마 수업)
+async function openRegAdd(){if(regKid>=KIDS.length)regKid=-1;
   if(needLogin()){toast('등록한 강좌는 카카오 로그인 후 쓸 수 있어요');return}
   $('rQ').value='';$('rB').innerHTML='';
-  $('rKid').innerHTML=KIDS.length>1?`<span class="lbl">누구 수업?</span>${KIDS.map((k,i)=>`<button class="chip" data-rkid="${i}" aria-pressed="${i===regKid}">${esc(k.name||ORD[i])}</button>`).join('')}`:'';
+  $('rKid').innerHTML=KIDS.length?`<span class="lbl">누구 수업?</span><button class="chip" data-rkid="-1" aria-pressed="${regKid<0}">나</button>${KIDS.map((k,i)=>`<button class="chip" data-rkid="${i}" aria-pressed="${i===regKid}">${esc(k.name||ORD[i])}</button>`).join('')}`:'';
   $('rH').textContent=S.sel.length?`지점 찾기에서 고른 ${S.sel.length}곳의 강좌에서 찾아요.`:'먼저 지점 찾기에서 다니는 지점을 골라 주세요.';
   $('rdlg').showModal();if(S.sel.length){await load(S.sel)}$('rQ').focus();
 }
@@ -960,7 +960,7 @@ $('rKid').addEventListener('click',e=>{const b=e.target.closest('[data-rkid]');i
 $('rX').onclick=()=>$('rdlg').close();
 $('rdlg').addEventListener('close',()=>{if(S.view==='my')myView()});
 $('rB').addEventListener('click',async e=>{const b=e.target.closest('[data-radd]');if(!b)return;const k=b.dataset.radd;
-  if(await addReg(k,{...snap(SEEN[k]),kid:KIDS.length>1?(KIDS[regKid].name||ORD[regKid]):''})){b.textContent='추가됨';b.disabled=true;toast('등록한 강좌에 넣었어요')}});
+  if(await addReg(k,{...snap(SEEN[k]),kid:!KIDS.length?'':regKid<0?'나':(KIDS[regKid].name||ORD[regKid])})){b.textContent='추가됨';b.disabled=true;toast('등록한 강좌에 넣었어요')}});
 // ── 화면 전환 ──
 function setView(v){
   S.view=v;document.body.dataset.view=v;

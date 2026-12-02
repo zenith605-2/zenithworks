@@ -218,9 +218,11 @@ def em(store):
                 tm = c.get("classTime") or {}
                 f = lambda s: f"{s[:2]}:{s[2:4]}" if s else ""
                 sub = c.get("subCategory") or {}
+                fee = c.get("classFee") or 0
+                if sub.get("categoryCode") == "402": fee *= 2   # With Mom: 엄마+아이 2인 결제 (사이트 표시 금액과 같게)
                 rows.append([clean(c["classTitle"]), f'{yymmdd(d["classStartDate"])}~{yymmdd(d["classEndDate"])}',
                              ",".join(c.get("classDay") or []), f'{f(tm.get("startTime"))}~{f(tm.get("endTime"))}',
-                             c.get("classTimes") or 1, c.get("classFee") or 0, st, "", c["classId"],
+                             c.get("classTimes") or 1, fee, st, "", c["classId"],
                              sub.get("categoryName") or "", "k" if sub.get("categoryCode") in EM_KIDS else "a"])
             frm += len(L)
             if not L or frm >= (g.get("total") or 0): break
