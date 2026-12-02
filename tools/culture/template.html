@@ -77,6 +77,13 @@ h1 em{font-style:normal;color:var(--acc-ink)}
 .stores-row .chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .stores-row .chip[aria-pressed=true] small{color:inherit;opacity:.7}
 .vr{flex:none;width:1.5px;background:var(--line);margin:6px 2px}
+.picked:empty{display:none}
+.picked .chip{height:34px;font-size:14px}
+.picked .chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.picked .chip[aria-pressed=true] small{color:inherit;opacity:.7}
+.filt{padding-top:2px}
+.lbl{flex:none;align-self:center;font-size:13px;font-weight:700;color:var(--mute);margin-right:2px;white-space:nowrap}
+.near-h{padding:2px 16px 0;color:var(--mute);font-size:13px}
 /* 요약줄 */
 .sumrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 0 10px;font-size:14px;color:var(--mute);flex-wrap:wrap}
 .sumrow strong{color:var(--ink);font-size:18px;font-weight:800}
@@ -188,12 +195,16 @@ main{padding-bottom:84px}
 </header>
 <div class="bar" id="bar"><div class="wrap">
   <div class="top">
-    <button class="where" id="where" aria-haspopup="dialog">🏬 <span id="whereT">지점 고르기</span></button>
+    <button class="where" id="where" aria-haspopup="dialog">🏬 <span>지점 고르기</span></button>
     <input class="q" id="q" type="search" placeholder="발레, 영어, 트니트니…" aria-label="수업 검색">
   </div>
+  <div class="scroll picked" id="picked" role="group" aria-label="고른 지점"></div>
+</div></div>
+<div class="wrap filt">
   <div class="scroll" id="cats" role="group" aria-label="분야"></div>
   <div class="scroll days" id="days" role="group" aria-label="요일"></div>
-</div></div>
+  <div class="scroll days" id="times" role="group" aria-label="시작 시간"></div>
+</div>
 <main class="wrap" id="main"></main>
 <div class="wrap"><p class="note">아이 나이는 강좌명에 적힌 범위(○○개월, ○○년생, 만○세)로 판단해요. 나이가 안 적힌 수업도 함께 보여 드리니 상세 페이지에서 확인해 주세요. 수강료는 사이트 표기 기준이고, 보호자 동반 수업은 2인분 결제일 수 있어요. 사진과 자세한 소개, 신청은 각 문화센터 사이트에서 합니다. 매일 아침 자동으로 갱신돼요.<br>각 백화점·마트의 공식 서비스가 아닌 개인이 만든 페이지입니다. 정보가 다르면 원래 사이트가 맞아요.</p></div>
 <dialog id="dlg" aria-labelledby="dlgT"><div class="sh">
@@ -265,7 +276,7 @@ const km=(a,b)=>{const R=6371,r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lng-a.lng)*
 const STORES=Object.fromEntries(IDX.stores.map(s=>[s.id,s]));
 const SIDOS=[...new Set(IDX.stores.map(s=>s.sido||'기타'))].sort((a,b)=>IDX.stores.filter(s=>s.sido===b).length-IDX.stores.filter(s=>s.sido===a).length);
 const S={sel:(get('cc-stores',null)||[]).filter(id=>STORES[id]),loc:get('cc-loc',null),locName:get('cc-locname',''),
-  who:get('cc-who','k'),age:get('cc-age',36),cat:'all',day:null,store:null,ok:get('cc-ok',true),sort:null,q:'',shown:40};
+  who:get('cc-who','k'),age:get('cc-age',36),cat:'all',days:new Set(),tm:new Set(),store:null,ok:get('cc-ok',true),sort:null,q:'',shown:40};
 const CACHE={};
 async function load(ids){
   await Promise.all(ids.filter(id=>!CACHE[id]).map(async id=>{
@@ -287,16 +298,6 @@ function whereLabel(){
   const n=S.sel.map(id=>STORES[id].n);return n.length<=2?n.join('·'):`${n[0]} 외 ${n.length-1}곳`;
 }
 const nearest=()=>S.loc?IDX.stores.filter(s=>s.lat).sort((a,b)=>km(S.loc,a)-km(S.loc,b))[0]:null;
-// 내 위치는 '내 동네로 이동 + 거리 표시'에만 쓴다. 지점은 직접 눌러야 골라진다.
-function useGPS(btn,errEl){
-  if(!navigator.geolocation){errEl.textContent='이 브라우저는 위치를 쓸 수 없어요. 아래에서 지역을 골라 주세요.';return}
-  btn.disabled=true;btn.textContent='위치 찾는 중…';
-  navigator.geolocation.getCurrentPosition(p=>{
-    S.loc={lat:+p.coords.latitude.toFixed(3),lng:+p.coords.longitude.toFixed(3)};put('cc-loc',S.loc);
-    const n=nearest();if(n){sheetSido=n.sido||'기타';sheetFocus=n.sgg||sheetSido}
-    $('dlg').open?sheet():openSheet(true);
-  },()=>{btn.disabled=false;btn.textContent='📍 내 위치로 우리 동네 찾기';errEl.textContent='위치를 못 가져왔어요. 아래에서 지역을 골라 주세요.'},{timeout:10000,maximumAge:600000});
-}
 function setTab(){$('tabK').setAttribute('aria-selected',S.who==='k');$('tabA').setAttribute('aria-selected',S.who==='a');$('agerow').hidden=S.who!=='k'}
 function catPass(c){return S.cat==='all'||c.cat===S.cat}
 function whoPass(c){
@@ -304,14 +305,18 @@ function whoPass(c){
   if(c.aud==='a')return false;
   return!c.age||(S.age>=c.age[0]&&S.age<=c.age[1]);
 }
-const dayPass=(c,d)=>!d?true:d==='주말'?/[토일]/.test(c.day):d==='평일'?/[월화수목금]/.test(c.day):c.day.includes(d);
+const TIMES=[[0,10,'~10시'],[10,12,'10~12시'],[12,14,'12~14시'],[14,16,'14~16시'],[16,18,'16~18시'],[18,24,'18시~']];
+const hourOf=c=>{const m=/^(\d{1,2}):/.exec(c.time||'');return m?+m[1]:null};
+const inSlot=(c,i)=>{const h=hourOf(c);return h!=null&&h>=TIMES[i][0]&&h<TIMES[i][1]};
+const dayPass=(c,days=S.days)=>!days.size||[...days].some(d=>c.day.includes(d));
+const timePass=(c,tm=S.tm)=>!tm.size||[...tm].some(i=>inSlot(c,i));
 function hello(){
-  $('cats').innerHTML=$('days').innerHTML='';
+  $('cats').innerHTML=$('days').innerHTML=$('times').innerHTML=$('picked').innerHTML='';
   $('main').innerHTML=`<div class="hello"><h2>어느 문화센터 수업을 볼까요?</h2><p>다니기 편한 백화점·마트 지점을 골라 주세요.</p>
-  <button class="big pri" id="pick1">지점 고르기</button><button class="big sec" id="gps1">📍 내 위치로 우리 동네 찾기</button><p class="err" id="err1"></p></div>`;
+  <button class="big pri" id="pick1">지점 고르기</button></div>`;
 }
 async function render(keep){
-  setTab();$('whereT').textContent=whereLabel();
+  setTab();
   $('age').value=S.age;$('ageY').textContent=S.age>=12?`만 ${Math.floor(S.age/12)}세${S.age%12?` ${S.age%12}개월`:''}`:'돌 전';
   if(!S.sel.length){hello();return}
   if(S.sel.some(id=>!CACHE[id])){$('main').innerHTML='<p class="load">수업을 불러오는 중이에요…</p>';await load(S.sel)}
@@ -325,15 +330,16 @@ async function render(keep){
   $('cats').innerHTML=`<button class="chip" data-cat="all" aria-pressed="${S.cat==='all'}">전체 <small>${base.length.toLocaleString()}</small></button>`+
     order.map(k=>`<button class="chip" data-cat="${k}" aria-pressed="${S.cat===k}"><span class="ic">${ICON[k]}</span>${LABEL[k]} <small>${(cc[k]||0).toLocaleString()}</small></button>`).join('');
   const byCat=base.filter(catPass);
-  const dc=d=>byCat.filter(c=>dayPass(c,d)).length;
-  $('days').innerHTML=`<button class="chip" data-day="" aria-pressed="${!S.day}">모든 요일</button>`+
-    ['주말','평일'].map(d=>`<button class="chip" data-day="${d}" aria-pressed="${S.day===d}">${d} <small>${dc(d)}</small></button>`).join('')+'<span class="vr"></span>'+
-    DAYS.map(d=>{const n=dc(d);return`<button class="chip" data-day="${d}" aria-pressed="${S.day===d}" ${n||S.day===d?'':'disabled'}>${d} <small>${n}</small></button>`}).join('');
-  const byDay=byCat.filter(c=>dayPass(c,S.day));
+  const dc=d=>byCat.filter(c=>timePass(c)&&c.day.includes(d)).length;
+  $('days').innerHTML='<span class="lbl">요일</span>'+DAYS.map(d=>{const n=dc(d),on=S.days.has(d);return`<button class="chip" data-day="${d}" aria-pressed="${on}" ${n||on?'':'disabled'}>${d} <small>${n}</small></button>`}).join('');
+  const tc=i=>byCat.filter(c=>dayPass(c)&&inSlot(c,i)).length;
+  $('times').innerHTML='<span class="lbl">시간</span>'+TIMES.map((t,i)=>{const n=tc(i),on=S.tm.has(i);return`<button class="chip" data-tm="${i}" aria-pressed="${on}" ${n||on?'':'disabled'}>${t[2]} <small>${n}</small></button>`}).join('');
+  const byDay=byCat.filter(c=>dayPass(c)&&timePass(c));
   const sc={};byDay.forEach(c=>sc[c.st.id]=(sc[c.st.id]||0)+1);
   if(S.store&&!S.sel.includes(S.store))S.store=null;
-  const storeRow=S.sel.length>1?`<div class="scroll stores-row" role="group" aria-label="지점">${[`<button class="chip" data-store="" aria-pressed="${!S.store}">모든 지점</button>`,
-    ...S.sel.map(id=>STORES[id]).sort((a,b)=>(sc[b.id]||0)-(sc[a.id]||0)).map(st=>`<button class="chip" data-store="${st.id}" aria-pressed="${S.store===st.id}" ${sc[st.id]||S.store===st.id?'':'disabled'}><span class="dot" style="background:var(--${st.c})"></span>${CH[st.c]} ${esc(st.n)} <small>${sc[st.id]||0}</small></button>`)].join('')}</div>`:'';
+  $('picked').innerHTML=(S.sel.length>1?`<button class="chip" data-store="" aria-pressed="${!S.store}">모든 지점 <small>${byDay.length.toLocaleString()}</small></button>`:'')+
+    S.sel.map(id=>STORES[id]).map(st=>`<button class="chip" data-store="${st.id}" aria-pressed="${S.store===st.id}"><span class="dot" style="background:var(--${st.c})"></span>${CH[st.c]} ${esc(st.n)} <small>${sc[st.id]||0}</small></button>`).join('');
+  const storeRow='';
   let L=byDay.filter(c=>!S.store||c.st.id===S.store);
   const per1=c=>c.fee/c.n;const dd=c=>dist(c.st)??9999;
   const by={start:(a,b)=>(b.isNew-a.isNew)||a.start-b.start||a.time.localeCompare(b.time),
@@ -358,27 +364,39 @@ async function render(keep){
     :`<div class="empty"><b>🧸</b>조건에 맞는 수업이 없어요.<br>${S.ok?"'신청 가능만'을 끄거나 ":''}요일·분야를 바꿔 보세요.${S.who==='k'?'<br>개월수를 한두 달 바꿔 봐도 좋아요.':''}</div>`);
 }
 // 지점 시트: 시·도 → 그 지역 시·군·구별 실제 지점. 지점은 눌러야만 골라진다.
-let sheetSido=null,sheetFocus=null,PEND=new Set();
-function sheet(){
-  if(!sheetSido)sheetSido=(PEND.size&&STORES[[...PEND][0]].sido)||(nearest()||{}).sido||SIDOS[0];
-  const ggs={};IDX.stores.filter(s=>(s.sido||'기타')===sheetSido).forEach(s=>{const g=s.sgg||sheetSido;(ggs[g]=ggs[g]||[]).push(s)});
-  const md_=L=>Math.min(...L.map(s=>dist(s)??9e9));
-  const groups=Object.entries(ggs).sort((a,b)=>S.loc?md_(a[1])-md_(b[1]):a[0].localeCompare(b[0],'ko'));
+let sheetSido=null,PEND=new Set();
+function sheet(msg){
+  if(!sheetSido)sheetSido=(PEND.size&&STORES[[...PEND][0]].sido)||SIDOS[0];
   const selIn=sd=>[...PEND].filter(id=>(STORES[id].sido||'기타')===sd).length;
-  $('dlgB').innerHTML=`<button class="big sec gps" id="gps2">📍 내 위치로 우리 동네 찾기</button><p class="err" id="err2" style="padding:0 16px"></p>
-  <div class="scroll sido">${SIDOS.map(sd=>{const n=selIn(sd);return`<button class="chip" data-sido="${esc(sd)}" aria-pressed="${sd===sheetSido}">${esc(sd)}${n?` <small>✓${n}</small>`:''}</button>`}).join('')}</div>
-  ${groups.map(([g,L])=>`<section class="grp" data-g="${esc(g)}"><div class="reg"><b>${esc(g)}</b><button data-all="${esc(g)}">${L.every(s=>PEND.has(s.id))?'모두 빼기':'모두 고르기'}</button></div>
-  <div class="stores">${L.sort((a,b)=>a.c.localeCompare(b.c)||a.n.localeCompare(b.n,'ko')).map(s=>{const d=dist(s);return`<label><input type="checkbox" value="${s.id}"${PEND.has(s.id)?' checked':''}><span class="dot" style="background:var(--${s.c})"></span>${CH[s.c]} ${esc(s.n)}${d!=null?` <small>${d<10?d.toFixed(1):Math.round(d)}km</small>`:''}</label>`}).join('')}</div></section>`).join('')}`;
+  const chip=s=>{const d=dist(s);return`<label><input type="checkbox" value="${s.id}"${PEND.has(s.id)?' checked':''}><span class="dot" style="background:var(--${s.c})"></span>${CH[s.c]} ${esc(s.n)}${d!=null?` <small>${d<10?d.toFixed(1):Math.round(d)}km</small>`:''}</label>`};
+  const tabs=`<div class="scroll sido"><button class="chip" data-sido="__near" aria-pressed="${sheetSido==='__near'}">🗺️ 내 근처</button>${SIDOS.map(sd=>{const n=selIn(sd);return`<button class="chip" data-sido="${esc(sd)}" aria-pressed="${sd===sheetSido}">${esc(sd)}${n?` <small>✓${n}</small>`:''}</button>`}).join('')}</div>`;
+  let body;
+  if(sheetSido==='__near'){
+    if(!S.loc)body=`<p class="near-h">${msg||'위치를 확인하고 있어요…'}</p>`;
+    else{let L=IDX.stores.filter(s=>s.lat).map(s=>[s,km(S.loc,s)]).sort((a,b)=>a[1]-b[1]);const w=L.filter(x=>x[1]<=10);L=(w.length>=8?w:L.slice(0,8)).map(x=>x[0]);
+      body=`<p class="near-h">내 위치에서 가까운 순이에요. 다닐 지점을 눌러 골라 주세요.</p><section class="grp"><div class="stores">${L.map(chip).join('')}</div></section>`}
+  }else{
+    const ggs={};IDX.stores.filter(s=>(s.sido||'기타')===sheetSido).forEach(s=>{const g=s.sgg||sheetSido;(ggs[g]=ggs[g]||[]).push(s)});
+    body=Object.entries(ggs).sort((a,b)=>a[0].localeCompare(b[0],'ko')).map(([g,L])=>`<section class="grp" data-g="${esc(g)}"><div class="reg"><b>${esc(g)}</b><button data-all="${esc(g)}">${L.every(s=>PEND.has(s.id))?'모두 빼기':'모두 고르기'}</button></div>
+    <div class="stores">${L.sort((a,b)=>a.c.localeCompare(b.c)||a.n.localeCompare(b.n,'ko')).map(chip).join('')}</div></section>`).join('');
+  }
+  $('dlgB').innerHTML=tabs+body;
   okLabel();
-  if(sheetFocus){const el=[...$('dlgB').querySelectorAll('.grp')].find(x=>x.dataset.g===sheetFocus);el&&el.scrollIntoView({block:'start'});sheetFocus=null}
+}
+function nearTab(){
+  sheetSido='__near';
+  if(S.loc){sheet();return}
+  if(!navigator.geolocation){sheet('이 브라우저는 위치를 쓸 수 없어요. 옆의 지역을 눌러 골라 주세요.');return}
+  sheet();
+  navigator.geolocation.getCurrentPosition(p=>{S.loc={lat:+p.coords.latitude.toFixed(3),lng:+p.coords.longitude.toFixed(3)};put('cc-loc',S.loc);if(sheetSido==='__near')sheet()},
+    ()=>{if(sheetSido==='__near')sheet('위치를 못 가져왔어요. 위치 권한을 허용하거나 옆의 지역을 눌러 골라 주세요.')},{timeout:10000,maximumAge:600000});
 }
 const okLabel=()=>{$('dlgOk').textContent=PEND.size?`${PEND.size}곳 수업 보기`:'지점을 눌러 골라 주세요';$('dlgOk').disabled=!PEND.size};
-function openSheet(keepFocus){PEND=new Set(S.sel);if(!keepFocus)sheetFocus=null;sheet();$('dlg').showModal()}
+function openSheet(){PEND=new Set(S.sel);sheet();$('dlg').showModal()}
 $('dlgB').addEventListener('click',e=>{
-  const sd=e.target.closest('[data-sido]');if(sd){sheetSido=sd.dataset.sido;sheet();$('dlgB').scrollTop=0;return}
+  const sd=e.target.closest('[data-sido]');if(sd){if(sd.dataset.sido==='__near')nearTab();else{sheetSido=sd.dataset.sido;sheet()}$('dlgB').scrollTop=0;return}
   const all=e.target.closest('[data-all]');if(all){const L=IDX.stores.filter(s=>(s.sido||'기타')===sheetSido&&(s.sgg||sheetSido)===all.dataset.all);
     const on=!L.every(s=>PEND.has(s.id));L.forEach(s=>on?PEND.add(s.id):PEND.delete(s.id));const y=$('dlgB').scrollTop;sheet();$('dlgB').scrollTop=y;return}
-  if(e.target.id==='gps2')useGPS(e.target,$('err2'));
 });
 $('dlgB').addEventListener('change',e=>{if(e.target.type!=='checkbox')return;e.target.checked?PEND.add(e.target.value):PEND.delete(e.target.value);
   okLabel();const y=$('dlgB').scrollTop;sheet();$('dlgB').scrollTop=y});
@@ -416,7 +434,6 @@ $('cCopy').onclick=async()=>{
 };
 $('where').onclick=()=>openSheet();
 $('main').addEventListener('click',e=>{
-  if(e.target.id==='gps1'){useGPS(e.target,$('err1'));return}
   if(e.target.id==='pick1'){openSheet();return}
   const cb=e.target.closest('[data-ck]');if(cb){toggleCart(cb.dataset.ck);const on=!!CART[cb.dataset.ck];cb.setAttribute('aria-pressed',on);cb.textContent=on?'🧺 담았어요':'＋ 담기';return}
   if(e.target.id==='more'){S.shown+=40;render(true);return}
@@ -425,7 +442,9 @@ $('main').addEventListener('click',e=>{
 });
 $('main').addEventListener('change',e=>{if(e.target.id==='sortT'){S.sort=e.target.value;render()}});
 $('cats').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;S.cat=b.dataset.cat;render()});
-$('days').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b)return;S.day=b.dataset.day||null;render()});
+$('days').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b)return;const d=b.dataset.day;S.days.has(d)?S.days.delete(d):S.days.add(d);render()});
+$('times').addEventListener('click',e=>{const b=e.target.closest('[data-tm]');if(!b)return;const i=+b.dataset.tm;S.tm.has(i)?S.tm.delete(i):S.tm.add(i);render()});
+$('picked').addEventListener('click',e=>{const b=e.target.closest('[data-store]');if(!b)return;S.store=b.dataset.store||null;render()});
 let qt;$('q').addEventListener('input',e=>{clearTimeout(qt);qt=setTimeout(()=>{S.q=e.target.value.trim();render()},200)});
 const setAge=v=>{S.age=Math.max(0,Math.min(160,v|0));put('cc-age',S.age);render()};
 $('age').addEventListener('change',e=>setAge(+e.target.value));
