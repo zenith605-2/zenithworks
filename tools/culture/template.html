@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>문화센터 유아 강좌 찾기 · Zenith Works</title>
+<meta name="description" content="AK플라자 분당·현대백화점 판교·신세계 사우스시티·이마트 분당 문화센터의 유아 강좌를 아이 개월수로 한 번에 찾아보세요. 매일 갱신.">
+<meta property="og:title" content="문화센터 유아 강좌 찾기">
+<meta property="og:description" content="우리 아이 개월수로 백화점·마트 문화센터 강좌를 한 번에. 매일 갱신.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 다정하지만 실용적 — 부모가 저녁에 훑어보는 수강 전단
+   IDEA: 문화센터 강좌 시간표 전단을 한 장에 모은 것
+   PICTURE: 요일별 막대 — 이번 학기 우리 아이가 갈 수 있는 수업이 언제 몰려 있는지
+   COLOUR and TYPE: 흰 바탕, 4개 백화점 고유색을 점·칩으로만, 강조는 귤색. Gowun Dodum 제목 + Noto Sans KR 본문
+   LAYOUT: 상단 필터 바 → 요일 막대 → 카드 그리드, 600px 이하 한 열 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15171a);--ink:light-dark(#1d1f22,#eceef0);--mute:light-dark(#6b7078,#9aa0a8);--line:light-dark(#e7e8ea,#2a2d31);--card:light-dark(#fff,#1c1f23);--soft:light-dark(#f5f6f7,#202328);--acc:#ff7a1a;
+--AK:#e8432e;--HD:#0b6b55;--SS:#3b3b3b;--EM:#f2b200}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark;--SS:#c9c9c9}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+header{padding:28px 0 8px}
+h1{font:400 clamp(30px,5vw,44px)/1.1 "Gowun Dodum",sans-serif;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--mute);font-size:14px;margin:0}
+.home{display:inline-block;color:var(--mute);font-size:13px;text-decoration:none;margin-bottom:10px;padding:6px 0}
+.c.noimg{border-top:5px solid var(--k)}
+.c.noimg .bd{padding-top:14px}
+.badge{font:700 12px "Noto Sans KR";padding:3px 9px;border-radius:999px;background:var(--soft);white-space:nowrap}
+.badge.ok{background:var(--acc);color:#fff}.badge.wait{background:#fff3c4;color:#6a4b00}.badge.no{background:#e6e6e6;color:#555}
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:12px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row+.row{margin-top:8px}
+.age{display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:14px;padding:6px 10px}
+.age input{width:64px;font:700 18px "Noto Sans KR";border:0;background:transparent;color:var(--ink);text-align:right}
+.age input:focus{outline:2px solid var(--acc);border-radius:6px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:0 14px;height:38px;font:500 14px "Noto Sans KR";cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip:focus-visible,.sel:focus-visible,.q:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+.q{flex:1 1 180px;height:40px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font:16px "Noto Sans KR";background:var(--card);color:var(--ink)}
+.sel{height:38px;border:1px solid var(--line);border-radius:12px;padding:0 10px;font:14px "Noto Sans KR";background:var(--card);color:var(--ink)}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin:22px 0 6px;align-items:end;height:150px}
+.wk{display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;cursor:pointer;background:none;border:0;color:var(--ink);font:inherit;padding:0}
+.stack{width:100%;max-width:64px;display:flex;flex-direction:column-reverse;border-radius:10px 10px 4px 4px;overflow:hidden;background:var(--soft);min-height:6px;transition:height .3s}
+.stack span{display:block}
+.wk b{font:400 18px "Gowun Dodum"}.wk small{color:var(--mute);font-size:13px}
+.wk[aria-pressed=true] b{color:var(--acc)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;color:var(--mute);font-size:13px;margin:4px 0 18px}
+.summary{font-size:15px;margin:8px 0 14px}.summary strong{font-size:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;padding-bottom:40px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.ph{aspect-ratio:16/9;background:var(--soft);position:relative;display:flex;align-items:center;justify-content:center;color:#fff;font:400 22px "Gowun Dodum";overflow:hidden}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ph .fb{padding:0 18px;text-align:center;line-height:1.25;text-wrap:balance}
+.st{position:absolute;left:10px;top:10px;font:700 12px "Noto Sans KR";padding:4px 9px;border-radius:999px;background:#fff;color:#1d1f22;z-index:1}
+.st.ok{background:var(--acc);color:#fff}.st.wait{background:#fff3c4;color:#6a4b00}.st.no{background:#e6e6e6;color:#555}
+.bd{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.src{font-size:13px;color:var(--mute);display:flex;gap:6px;align-items:center}
+.t{font-weight:700;font-size:16px;line-height:1.35;margin:0}
+.meta{font-size:14px;display:flex;flex-wrap:wrap;gap:4px 12px}
+.meta .w{font-weight:700}
+.pr{font-size:15px;white-space:nowrap}.pr small{color:var(--mute)}
+.ds{font-size:13px;color:var(--mute);margin:0}
+.ft{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:6px;gap:8px}
+.ft a{color:var(--ink);font-weight:500;font-size:14px;text-decoration:none;border-bottom:1px solid var(--acc);padding:6px 0}
+.tag{font-size:12px;background:var(--soft);border-radius:6px;padding:2px 7px;white-space:nowrap}
+.tag.new{background:var(--acc);color:#fff}
+.empty{padding:40px 0;color:var(--mute);text-align:center}
+.note{font-size:12px;color:var(--mute);border-top:1px solid var(--line);padding:16px 0 40px}
+@media(max-width:600px){.week{height:120px;gap:5px}.grid{grid-template-columns:minmax(0,1fr)}.wk b{font-size:16px}}
+@media(prefers-reduced-motion:reduce){.stack{transition:none}}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <a class="home" href="../">← Zenith Works</a>
+  <h1>우리 아이가 들을 수 있는 수업</h1>
+  <p class="sub" id="upd"></p>
+</header>
+<div class="bar"><div class="wrap">
+  <div class="row">
+    <label class="age">아이 <input id="age" type="number" inputmode="numeric" min="0" max="120" value="36" aria-label="아이 개월수"> 개월</label>
+    <span id="sites" class="row" style="gap:6px"></span>
+  </div>
+  <div class="row">
+    <button class="chip" id="okOnly" aria-pressed="true">신청 가능만</button>
+    <select class="sel" id="kind" aria-label="강좌 유형"><option value="all">정규+특강</option><option value="reg">정규(2회 이상)</option><option value="one">1회 특강</option></select>
+    <select class="sel" id="sort" aria-label="정렬"><option value="start">개강 빠른 순</option><option value="price">1회당 가격 순</option><option value="time">요일·시간 순</option></select>
+    <input class="q" id="q" type="search" placeholder="발레, 영어, 트니트니…" aria-label="검색">
+  </div>
+</div></div>
+<main class="wrap">
+  <div class="week" id="week" role="group" aria-label="요일별 강좌 수"></div>
+  <div class="legend" id="legend"></div>
+  <p class="summary" id="sum"></p>
+  <div class="grid" id="grid"></div>
+  <p class="note">개월수는 강좌명에 적힌 범위(○○개월, ○○년생, 만○세)로 판단합니다. '○세'는 만 나이로 계산했어요. 수강료는 사이트 표기 기준이며, 보호자 동반 강좌는 2인분 결제일 수 있으니 상세 페이지를 확인하세요. 사진과 자세한 소개는 각 문화센터 상세 페이지에서 확인해 주세요. 매일 아침 자동으로 갱신되며, 신청은 각 문화센터 사이트에서 합니다.<br>각 백화점·마트의 공식 서비스가 아닌 개인이 만든 페이지입니다. 정보가 다르면 원래 사이트가 맞습니다.</p>
+</main>
+<script>
+{
+const DATA=/*__DATA__*/null;
+const SITES={AK:{n:'AK플라자',b:'분당점'},HD:{n:'현대백화점',b:'판교점'},SS:{n:'신세계',b:'사우스시티'},EM:{n:'이마트',b:'분당점'}};
+const DAYS=['월','화','수','목','금','토','일'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const now=new Date();
+const monthsBorn=(y,m,d)=>(now.getFullYear()-y)*12+(now.getMonth()-(m-1))-(now.getDate()<d?1:0);
+const yr=s=>{const n=+s;return n<100?2000+n:n};
+function ageRange(t){
+  let m;
+  if(/전\s*연령|온가족/.test(t))return[0,999];
+  if(m=t.match(/(\d{1,2})\s*[-~]\s*(\d{1,2})\s*개월/))return[+m[1],+m[2]];
+  if(m=t.match(/(\d{1,2})\s*개월\s*이상/))return[+m[1],999];
+  if(m=t.match(/(\d{2,4})\s*[-~]\s*(\d{2,4})\s*년생/)){const a=yr(m[1]),b=yr(m[2]);return[monthsBorn(Math.max(a,b),12,31),monthsBorn(Math.min(a,b),1,1)]}
+  if(m=t.match(/(\d{2,4})\s*년생/)){const a=yr(m[1]);return[monthsBorn(a,12,31),monthsBorn(a,1,1)]}
+  if(m=t.match(/만?\s*(\d)\s*[-~]\s*(\d)\s*세/))return[+m[1]*12,+m[2]*12+11];
+  if(m=t.match(/(\d)\s*세\s*이상/))return[+m[1]*12,999];
+  if(m=t.match(/(\d)\s*세/))return[+m[1]*12,+m[1]*12+11];
+  return null;
+}
+const stClass=s=>/신청가능|접수중|마감임박|중간신청/.test(s)?'ok':/대기/.test(s)?'wait':/접수전/.test(s)?'pre':'no';
+const imgUrl=(k,p)=>!p?'':/^https?:/.test(p)?p:k==='HD'?'https://imgprism.ehyundai.com/derivedImage/fileValue/'+p:k==='SS'?'https://sacademy.shinsegae.com/sdotcom/uploads/images/'+p:k==='EM'?'https://d24y2yfxh2iebm.cloudfront.net/resized/thumbnail/'+p:'';
+function link(k,id){
+  if(k==='AK')return'https://culture.akplaza.com/course/detail?store=03&sSubject_cd='+id+'&expired=F';
+  if(k==='HD'){const[a,b,c]=id.split('/');return'https://www.ehyundai.com/newCulture/CT/CT010100_V.do?stCd=480&sqCd='+a+'&crsSqNo='+b+'&crsCd='+c}
+  if(k==='SS'){const[y,s,l]=id.split('/');return'https://sacademy.shinsegae.com/sdotcom/web/HP0010P0/HP0010P1.do?yearCode='+y+'&smstCode='+s+'&storeCode=16&lectCode='+l}
+  return'https://m.cultureclub.emart.com/class/'+id;
+}
+const ymd=s=>{const[y,m,d]=s.split('.');return new Date(2000+ +y,m-1,d)};
+const ALL=[];
+for(const k of Object.keys(SITES))for(const r of (DATA[k]||[])){
+  const[t,per,day,time,n,fee,st,tch,id,img,ds,isNew]=r;
+  const[a,b]=per.split('~');
+  ALL.push({k,t,per,day,time,n:+n||1,fee:+fee||0,st,tch,id,img:imgUrl(k,img),ds,isNew:!!isNew,age:ageRange(t),start:ymd(a),end:ymd(b||a)});
+}
+const S={age:36,sites:new Set(Object.keys(SITES)),ok:true,kind:'all',sort:'start',q:'',day:null};
+try{const v=localStorage.getItem('cc-age');if(v)S.age=+v}catch(e){}
+const $=id=>document.getElementById(id);
+$('age').value=S.age;
+$('upd').textContent='AK 분당 · 현대 판교 · 신세계 사우스시티 · 이마트 분당 — '+(DATA.updated||'')+' 기준';
+$('sites').innerHTML=Object.entries(SITES).map(([k,s])=>`<button class="chip" data-site="${k}" aria-pressed="true"><span class="dot" style="background:var(--${k})"></span>${s.n}</button>`).join('');
+$('legend').innerHTML=Object.entries(SITES).map(([k,s])=>`<span><span class="dot" style="background:var(--${k})"></span> ${s.n} ${s.b}</span>`).join('')+'<span>막대를 누르면 그 요일만 봐요</span>';
+function pass(c,ignoreDay){
+  if(!S.sites.has(c.k))return false;
+  if(!c.age||S.age<c.age[0]||S.age>c.age[1])return false;
+  if(S.ok&&stClass(c.st)!=='ok')return false;
+  if(S.kind==='reg'&&c.n<2)return false;
+  if(S.kind==='one'&&c.n>1)return false;
+  if(c.end<new Date(now.getFullYear(),now.getMonth(),now.getDate()))return false;
+  if(S.q&&!(c.t+' '+c.ds+' '+c.tch).toLowerCase().includes(S.q.toLowerCase()))return false;
+  if(!ignoreDay&&S.day&&!c.day.includes(S.day))return false;
+  return true;
+}
+function render(){
+  const base=ALL.filter(c=>pass(c,true));
+  const per=DAYS.map(d=>{const o={};for(const k in SITES)o[k]=0;base.forEach(c=>{if(c.day.includes(d))o[c.k]++});return o});
+  const tot=per.map(o=>Object.values(o).reduce((a,b)=>a+b,0));const mx=Math.max(1,...tot);
+  $('week').innerHTML=DAYS.map((d,i)=>`<button class="wk" data-day="${d}" aria-pressed="${S.day===d}"><small>${tot[i]}</small><div class="stack" style="height:${Math.max(4,tot[i]/mx*100)}%">${Object.keys(SITES).map(k=>per[i][k]?`<span style="background:var(--${k});height:${per[i][k]/Math.max(1,tot[i])*100}%"></span>`:'').join('')}</div><b>${d}</b></button>`).join('');
+  let L=base.filter(c=>!S.day||c.day.includes(S.day));
+  const per1=c=>c.fee/c.n;
+  L.sort(S.sort==='price'?(a,b)=>per1(a)-per1(b):S.sort==='time'?(a,b)=>DAYS.indexOf(a.day[0])-DAYS.indexOf(b.day[0])||a.time.localeCompare(b.time):(a,b)=>a.start-b.start||a.time.localeCompare(b.time));
+  const okN=L.filter(c=>stClass(c.st)==='ok').length;
+  $('sum').innerHTML=`<strong>${L.length}</strong>개 수업${S.ok?'':` · 그중 신청 가능 ${okN}개`}${S.day?` · ${S.day}요일`:''} · ${S.age}개월 기준`;
+  $('grid').innerHTML=L.length?L.map(c=>{
+    const sc=stClass(c.st);const s=SITES[c.k];
+    const nm=c.t.replace(/^(\s*(\[[^\]]*\]|[^\s\[\]]{1,10}\]))+/,'').replace(/\(.*$|_.*$|\s[월화수목금토일]\s?\d.*$/,'').trim()||c.t;const fb=`<span class="fb">${esc(nm.slice(0,26))}</span>`;
+    const top=c.img?`<div class="ph" style="background:color-mix(in srgb,var(--${c.k}) 88%,#000)"><span class="st ${sc}">${esc(c.st)}</span>${fb}<img loading="lazy" alt="" src="${esc(c.img)}" onerror="this.remove()"></div>`:'';
+    return `<article class="c${c.img?'':' noimg'}" style="--k:var(--${c.k})">${top}
+    <div class="bd"><div class="src"><span class="dot" style="background:var(--${c.k})"></span>${s.n} ${s.b}${c.img?'':` <span class="badge ${sc}">${esc(c.st)}</span>`}${c.isNew?' <span class="tag new">새로 열림</span>':''}</div>
+    <h3 class="t">${esc(c.t)}</h3>
+    <div class="meta"><span class="w">${esc(c.day)} ${esc(c.time)}</span><span>${esc(c.per)}</span></div>
+    ${c.ds?`<p class="ds">${esc(c.ds)}</p>`:''}
+    <div class="ft"><span class="pr">${c.fee.toLocaleString()}원 <small>· ${c.n}회${c.n>1?` · 회당 ${Math.round(c.fee/c.n).toLocaleString()}원`:''}</small></span><a href="${esc(link(c.k,c.id))}" target="_blank" rel="noopener">상세 ›</a></div>
+    <div class="row" style="gap:6px">${c.tch?`<span class="tag">${esc(c.tch)}</span>`:''}<span class="tag">${c.age[1]>=999?c.age[0]+'개월~':c.age[0]+'~'+c.age[1]+'개월'}</span></div></div></article>`}).join(''):`<p class="empty">조건에 맞는 수업이 없어요. '신청 가능만'을 끄거나 개월수를 바꿔 보세요.</p>`;
+}
+$('age').addEventListener('input',e=>{S.age=+e.target.value||0;try{localStorage.setItem('cc-age',S.age)}catch(_){}render()});
+$('sites').addEventListener('click',e=>{const b=e.target.closest('[data-site]');if(!b)return;const k=b.dataset.site;S.sites.has(k)?S.sites.delete(k):S.sites.add(k);b.setAttribute('aria-pressed',S.sites.has(k));render()});
+$('okOnly').addEventListener('click',e=>{S.ok=!S.ok;e.currentTarget.setAttribute('aria-pressed',S.ok);render()});
+$('kind').addEventListener('change',e=>{S.kind=e.target.value;render()});
+$('sort').addEventListener('change',e=>{S.sort=e.target.value;render()});
+$('q').addEventListener('input',e=>{S.q=e.target.value.trim();render()});
+$('week').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b)return;S.day=S.day===b.dataset.day?null:b.dataset.day;render()});
+render();
+}
+</script>
+</body>
+</html>
