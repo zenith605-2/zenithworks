@@ -178,6 +178,12 @@ main{padding-bottom:84px}
 .upd.brands{font-size:min(12px,3.3vw);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
 .kidbox{margin-top:10px}
 /* 카드 아래 줄: 찜·비교·상세 */
+.it{border:1px solid var(--line)}
+.it .l1{padding:12px 12px 0 16px;margin-bottom:2px}
+.it .hit{padding:4px 16px 12px}
+.likeb{flex:none;height:32px;padding:0 10px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-size:13px;font-weight:700;color:var(--mute);cursor:pointer;margin-left:2px}
+.likeb[aria-pressed=true]{border-color:#ff5a7a;background:light-dark(#ffe8ee,#3a1d25);color:light-dark(#e23a5e,#ff8ea6)}
+.l4{padding:4px 8px 4px 4px}
 .cmpb{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 12px;border-radius:12px;font-size:14px;font-weight:700;color:var(--mute);cursor:pointer;user-select:none}
 .cmpb input{width:18px;height:18px;accent-color:var(--acc);margin:0}
 .l4 .go{margin-left:auto}
@@ -358,7 +364,7 @@ const SIDOS=[...new Set(IDX.stores.map(s=>s.sido||'기타'))].sort((a,b)=>IDX.st
 const SET=Object.assign({birth:'',okOnly:true,who:'k'},get('cc-set',{}));
 const ageFromBirth=b=>{if(!b)return null;const[y,m]=b.split('-').map(Number);return Math.max(0,monthsBorn(y,m,1))};
 const S={sel:(get('cc-stores',null)||[]).filter(id=>STORES[id]),loc:get('cc-loc',null),
-  who:get('cc-who',SET.who),age:ageFromBirth(SET.birth)??get('cc-age',36),cat:'all',days:new Set(),tm:new Set(),store:null,ok:get('cc-ok',SET.okOnly),sort:null,q:'',shown:40,view:'find'};
+  who:get('cc-who',SET.who),age:ageFromBirth(SET.birth)??get('cc-age',36),cat:'all',days:new Set(),tm:new Set(),on:new Set(get('cc-on',null)??get('cc-stores',[])),ok:get('cc-ok',SET.okOnly),sort:null,q:'',shown:40,view:'find'};
 const CACHE={};
 async function load(ids){
   await Promise.all(ids.filter(id=>!CACHE[id]).map(async id=>{
@@ -408,15 +414,16 @@ function card(c){
   const st=c.st;const d=dist(st);const one=c.n<=1;
   const when=c.day?`${c.day} ${c.time.split('~')[0]}`:'일정 여러 개';
   const period=c.noPer?`${c.n>1?c.n+'회 · ':''}기간은 상세에서`:one?`${md(c.start)} 하루`:`${md(c.start)}~${md(c.end)} · ${c.n}회`;
-  const key=ckey(c);SEEN[key]=c;const w=!!WISH[key],k=CMP.has(key);
-  return`<article class="it${k?' cmpon':''}"><a class="hit" href="${esc(link(st,c.id))}" target="_blank" rel="noopener">
-  <div class="l1"><span class="dot" style="background:var(--${st.c})"></span><span class="br">${CH[st.c]} ${esc(st.n)}</span>${d!=null?`<span class="km">· ${d<1?Math.round(d*1000)+'m':d.toFixed(1)+'km'}</span>`:''}${c.isNew?'<span class="new">새로 열림</span>':''}<span class="st ${c.sc}">${ST_LABEL[c.sc]}</span></div>
+  const key=ckey(c);SEEN[key]=c;const w=!!WISH[key],k=CMP.has(key);const url=esc(link(st,c.id));
+  return`<article class="it${k?' cmpon':''}">
+  <div class="l1"><span class="dot" style="background:var(--${st.c})"></span><span class="br">${CH[st.c]} ${esc(st.n)}</span>${d!=null?`<span class="km">· ${d<1?Math.round(d*1000)+'m':d.toFixed(1)+'km'}</span>`:''}${c.isNew?'<span class="new">새로 열림</span>':''}<span class="st ${c.sc}">${ST_LABEL[c.sc]}</span>
+  <button class="likeb" data-ck="${esc(key)}" aria-pressed="${w}" aria-label="찜">${w?'❤️':'🤍'} 찜</button></div>
+  <a class="hit" href="${url}" target="_blank" rel="noopener">
   <h3 class="tt" title="${esc(c.t)}">${c.pre?`<span class="pre-t">${esc(c.pre)}</span>`:''}${esc(c.name)}</h3>
   <div class="l3"><span class="pill when">${esc(when)}</span><span class="pill">${period}</span>${S.who==='k'&&c.age?`<span class="pill age">${ageText(c.age)}</span>`:''}
   <span class="fee">${c.fee?c.fee.toLocaleString()+'원':'무료'}${!one&&c.fee?`<small>회당 ${Math.round(c.fee/c.n).toLocaleString()}원</small>`:''}</span></div></a>
-  <div class="l4"><button class="cartb" data-ck="${esc(key)}" aria-pressed="${w}">${w?'♥ 찜했어요':'♡ 찜'}</button>
-  <label class="cmpb"><input type="checkbox" data-cmp="${esc(key)}"${k?' checked':''}> 비교</label>
-  <a class="go" href="${esc(link(st,c.id))}" target="_blank" rel="noopener">상세 보기 ›</a></div></article>`;
+  <div class="l4"><label class="cmpb"><input type="checkbox" data-cmp="${esc(key)}"${k?' checked':''}> 비교</label>
+  <a class="go" href="${url}" target="_blank" rel="noopener">상세 보기 ›</a></div></article>`;
 }
 async function render(keep){
   setTab();
@@ -438,10 +445,10 @@ async function render(keep){
   $('times').innerHTML='<span class="lbl">시간</span>'+TIMES.map((t,i)=>{const n=tc(i),on=S.tm.has(i);return`<button class="chip" data-tm="${i}" aria-pressed="${on}" ${n||on?'':'disabled'}>${t[2]} <small>${n}</small></button>`}).join('');
   const byDay=byCat.filter(c=>dayPass(c)&&timePass(c));
   const sc={};byDay.forEach(c=>sc[c.st.id]=(sc[c.st.id]||0)+1);
-  if(S.store&&!S.sel.includes(S.store))S.store=null;
-  $('picked').innerHTML=(S.sel.length>1?`<button class="chip" data-store="" aria-pressed="${!S.store}">모든 지점 <small>${byDay.length.toLocaleString()}</small></button>`:'')+
-    S.sel.map(id=>STORES[id]).map(st=>`<button class="chip" data-store="${st.id}" aria-pressed="${S.store===st.id}"><span class="dot" style="background:var(--${st.c})"></span>${CH[st.c]} ${esc(st.n)} <small>${sc[st.id]||0}</small></button>`).join('');
-  let L=byDay.filter(c=>!S.store||c.st.id===S.store);
+  S.on=new Set([...S.on].filter(id=>S.sel.includes(id)));
+  $('picked').innerHTML=S.sel.map(id=>STORES[id]).map(st=>`<button class="chip" data-store="${st.id}" aria-pressed="${S.on.has(st.id)}"><span class="dot" style="background:var(--${st.c})"></span>${CH[st.c]} ${esc(st.n)} <small>${sc[st.id]||0}</small></button>`).join('');
+  if(!S.on.size){$('main').innerHTML=`<div class="empty"><b>🏬</b>위의 지점을 눌러 주세요.<br>고른 지점의 수업만 보여 드려요.</div>`;return}
+  let L=byDay.filter(c=>S.on.has(c.st.id));
   const per1=c=>c.fee/c.n;const dd=c=>dist(c.st)??9999;
   const by={start:(a,b)=>(b.isNew-a.isNew)||a.start-b.start||a.time.localeCompare(b.time),
     near:(a,b)=>dd(a)-dd(b)||a.start-b.start||a.time.localeCompare(b.time),
@@ -492,7 +499,7 @@ $('dlgB').addEventListener('change',e=>{if(e.target.type!=='checkbox')return;e.t
   okLabel();const y=$('dlgB').scrollTop;sheet();$('dlgB').scrollTop=y});
 $('dlgClr').onclick=()=>{PEND.clear();sheet()};
 $('dlgX').onclick=()=>$('dlg').close();
-$('dlgOk').onclick=()=>{S.store=null;S.sel=IDX.stores.map(s=>s.id).filter(id=>PEND.has(id));put('cc-stores',S.sel);$('dlg').close();render()};
+$('dlgOk').onclick=()=>{const old=new Set(S.sel);S.sel=IDX.stores.map(s=>s.id).filter(id=>PEND.has(id));S.sel.forEach(id=>{if(!old.has(id))S.on.add(id)});put('cc-stores',S.sel);put('cc-on',[...S.on]);$('dlg').close();render()};
 $('where').onclick=()=>openSheet();
 // ── 비교 팝업 ──
 function compare(){
@@ -595,7 +602,7 @@ $('main').addEventListener('click',e=>{
   if(e.target.id==='pick1'){openSheet();return}
   if(e.target.id==='more'){S.shown+=40;render(true);return}
   if(e.target.closest('#okT')){S.ok=!S.ok;put('cc-ok',S.ok);render();return}
-  const cb=e.target.closest('[data-ck]');if(cb){const k=cb.dataset.ck;if(WISH[k])delete WISH[k];else if(SEEN[k])WISH[k]=snap(SEEN[k]);saveWish();const on=!!WISH[k];cb.setAttribute('aria-pressed',on);cb.textContent=on?'♥ 찜했어요':'♡ 찜';if(on)toast('찜했어요 · 아래 ‘찜한 강좌’에서 볼 수 있어요');return}
+  const cb=e.target.closest('[data-ck]');if(cb){const k=cb.dataset.ck;if(WISH[k])delete WISH[k];else if(SEEN[k])WISH[k]=snap(SEEN[k]);saveWish();const on=!!WISH[k];cb.setAttribute('aria-pressed',on);cb.textContent=(on?'❤️':'🤍')+' 찜';if(on)toast('찜했어요 · 아래 ‘찜한 강좌’에서 볼 수 있어요');return}
 });
 $('main').addEventListener('change',e=>{
   if(e.target.id==='sortT'){S.sort=e.target.value;render();return}
@@ -605,7 +612,7 @@ $('main').addEventListener('change',e=>{
 $('cats').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;S.cat=b.dataset.cat;render()});
 $('days').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b)return;const d=b.dataset.day;S.days.has(d)?S.days.delete(d):S.days.add(d);render()});
 $('times').addEventListener('click',e=>{const b=e.target.closest('[data-tm]');if(!b)return;const i=+b.dataset.tm;S.tm.has(i)?S.tm.delete(i):S.tm.add(i);render()});
-$('picked').addEventListener('click',e=>{const b=e.target.closest('[data-store]');if(!b)return;S.store=b.dataset.store||null;render()});
+$('picked').addEventListener('click',e=>{const b=e.target.closest('[data-store]');if(!b)return;const id=b.dataset.store;S.on.has(id)?S.on.delete(id):S.on.add(id);put('cc-on',[...S.on]);render()});
 let qt;$('q').addEventListener('input',e=>{clearTimeout(qt);qt=setTimeout(()=>{S.q=e.target.value.trim();render()},200)});
 const setAge=v=>{S.age=Math.max(0,Math.min(160,v|0));put('cc-age',S.age);render()};
 $('age').addEventListener('change',e=>setAge(+e.target.value));
