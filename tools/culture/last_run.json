@@ -1,12 +1,13 @@
 {
- "run_at": "2026-12-02 19:24",
+ "run_at": "2026-12-02 19:33",
  "counts": {
   "AK": 82,
   "HD": 162,
-  "SS": "skip(80)",
-  "EM": 0
+  "SS": "skip(80)"
  },
- "errors": {},
+ "errors": {
+  "EM": "RuntimeError: 이마트 API 키를 못 찾았어요 (manifest 403, manifest JSONDecodeError, html 403/919). EMART_API_KEY 로 넣어주세요."
+ },
  "empty": [
   "EM"
  ]
