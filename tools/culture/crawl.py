@@ -38,6 +38,7 @@ def age_range(t):
     if m := re.search(r"(\d{1,2})\s*[-~]\s*(\d{1,2})\s*개월", t): return (int(m[1]), int(m[2]))
     if m := re.search(r"(\d{1,2})\s*개월\s*[-~]\s*만?\s*(\d{1,2})\s*세", t): return (int(m[1]), int(m[2]) * 12 + 11)
     if m := re.search(r"(\d{1,2})\s*개월\s*이상", t): return (int(m[1]), 999)
+    if m := re.search(r"(\d{1,2})\s*개월\s*(이하|미만)", t): return (0, int(m[1]) - (1 if m[2] == "미만" else 0))
     if m := re.search(r"(\d{2,4})\s*[-~]\s*(\d{2,4})\s*년생", t):
         a, b = yr(m[1]), yr(m[2]); return (months_born(max(a, b), 12, 31), months_born(min(a, b), 1, 1))
     if m := re.search(r"(\d{2,4})\s*년생", t):
@@ -84,11 +85,11 @@ def ak(store):
     if any(x.get("STORE") != store["code"] for x in L): raise RuntimeError("AK 지점 전환 실패")
     rows = []
     for x in L:
-        if x["STATUS_TXT"] == "모집종료" or x["END_YMD"] < T8: continue
+        if x["END_YMD"] < T8: continue
         t = clean(x["SUBJECT_NM"])
         aud = {"1": "a", "2": "k", "3": "k", "4": "f"}.get(str(x.get("MAIN_CD")), "a")
         rows.append([t, f'{yymmdd(x["START_YMD"])}~{yymmdd(x["END_YMD"])}', x["DAY"], x["LECT_HOUR"],
-                     x["LECT_CNT"], x["REGIS_FEE"], x["STATUS_TXT"], x.get("LECTURER_NM") or "", x["SUBJECT_CD"],
+                     x["LECT_CNT"], x["REGIS_FEE"], "마감" if x["STATUS_TXT"] == "모집종료" else x["STATUS_TXT"], x.get("LECTURER_NM") or "", x["SUBJECT_CD"],
                      x.get("SECT_NM") or "", aud])
     return rows
 
@@ -212,7 +213,8 @@ def em(store):
                 if c["classId"] in seen: continue
                 seen.add(c["classId"])
                 d = c["classDateInfo"]; st = em_status(c)
-                if d.get("classClosedDate") or d["classEndDate"] < T8 or st == "접수종료": continue
+                if d.get("classClosedDate") or d["classEndDate"] < T8: continue
+                if st == "접수종료": st = "마감"   # 접수만 끝났고 수업은 진행 중 — 결제한 강좌 찾기에 필요
                 tm = c.get("classTime") or {}
                 f = lambda s: f"{s[:2]}:{s[2:4]}" if s else ""
                 sub = c.get("subCategory") or {}

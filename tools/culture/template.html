@@ -578,6 +578,7 @@ function ageRange(t){
   if(m=t.match(/(\d{1,2})\s*[-~]\s*(\d{1,2})\s*개월/))return[+m[1],+m[2]];
   if(m=t.match(/(\d{1,2})\s*개월\s*[-~]\s*만?\s*(\d{1,2})\s*세/))return[+m[1],+m[2]*12+11];
   if(m=t.match(/(\d{1,2})\s*개월\s*이상/))return[+m[1],999];
+  if(m=t.match(/(\d{1,2})\s*개월\s*(이하|미만)/))return[0,+m[1]-(m[2]==='미만'?1:0)];
   if(m=t.match(/(\d{2,4})\s*[-~]\s*(\d{2,4})\s*년생/)){const a=yr(m[1]),b=yr(m[2]);return[monthsBorn(Math.max(a,b),12,31),monthsBorn(Math.min(a,b),1,1)]}
   if(m=t.match(/(\d{2,4})\s*년생/)){const a=yr(m[1]);return[monthsBorn(a,12,31),monthsBorn(a,1,1)]}
   if(m=t.match(/(?<!\d)(\d{1,2})\s*[-~]\s*(\d{1,2})\s*세/))return[+m[1]*12,+m[2]*12+11];
