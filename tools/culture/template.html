@@ -193,7 +193,11 @@ main{padding-bottom:84px}
 .pkn small{font-weight:500;opacity:.6;font-size:12px}
 .pkx{width:34px;height:100%;border:0;background:none;color:inherit;opacity:.55;font-size:13px;cursor:pointer}
 .pkx:hover{opacity:1}
-.stw{display:inline-flex;align-items:center;gap:2px}
+.stw{display:inline-flex;align-items:center;border-radius:999px;border:1.5px solid var(--line);background:var(--card);min-height:40px}
+.stw label{border:0!important;background:none!important;color:inherit!important;padding:0 2px 0 12px!important;min-height:38px}
+.stw:has(input:checked){background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.stw:has(input:focus-visible){outline:2.5px solid var(--acc)}
+.stw .favb{width:32px;height:32px;font-size:14px;margin-right:4px}
 .favb{width:36px;height:36px;border:0;border-radius:50%;background:none;font-size:16px;cursor:pointer;flex:none}
 .favlist{display:flex;flex-direction:column;gap:8px}
 .fv{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:14px;padding:10px 8px 10px 14px;box-shadow:var(--shadow)}
@@ -578,7 +582,7 @@ function nearTab(){
 const okLabel=()=>{$('dlgOk').textContent=PEND.size?`${PEND.size}곳 수업 보기`:'지점을 눌러 골라 주세요';$('dlgOk').disabled=!PEND.size};
 function openSheet(){PEND=new Set(S.sel);sheet();$('dlg').showModal()}
 $('dlgB').addEventListener('click',e=>{
-  const fv=e.target.closest('[data-fav]');if(fv){const id=fv.dataset.fav;FAVST=FAVST.includes(id)?FAVST.filter(v=>v!==id):[...FAVST,id];saveFav();const y=$('dlgB').scrollTop;sheet();$('dlgB').scrollTop=y;if(FAVST.includes(id))toast('지점을 찜했어요');return}
+  const fv=e.target.closest('[data-fav]');if(fv){e.preventDefault();const id=fv.dataset.fav;FAVST=FAVST.includes(id)?FAVST.filter(v=>v!==id):[...FAVST,id];saveFav();const y=$('dlgB').scrollTop;sheet();$('dlgB').scrollTop=y;if(FAVST.includes(id))toast('지점을 찜했어요');return}
   const sd=e.target.closest('[data-sido]');if(sd){if(sd.dataset.sido==='__near')nearTab();else{sheetSido=sd.dataset.sido;sheet()}$('dlgB').scrollTop=0;return}
   const all=e.target.closest('[data-all]');if(all){const L=IDX.stores.filter(s=>(s.sido||'기타')===sheetSido&&(s.sgg||sheetSido)===all.dataset.all);
     const on=!L.every(s=>PEND.has(s.id));L.forEach(s=>on?PEND.add(s.id):PEND.delete(s.id));const y=$('dlgB').scrollTop;sheet();$('dlgB').scrollTop=y;return}
