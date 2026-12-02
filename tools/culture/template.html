@@ -183,6 +183,8 @@ main{padding-bottom:84px}
 .it .hit{padding:4px 16px 12px}
 .dday{flex:none;font-size:12px;font-weight:800;color:#fff;background:light-dark(#2f6fcf,#3b82f6);padding:4px 8px;border-radius:8px}
 .pill.kind{background:light-dark(#f3ecff,#2a2140);color:light-dark(#7a3fd1,#c4a5ff)}
+.likeb small{font-weight:800;margin-left:1px}
+.pill.fans{background:light-dark(#ffe8ee,#3a1d25);color:light-dark(#e23a5e,#ff8ea6)}
 .likeb{flex:none;height:32px;padding:0 10px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-size:13px;font-weight:700;color:var(--mute);cursor:pointer;margin-left:2px}
 .likeb[aria-pressed=true]{border-color:#ff5a7a;background:light-dark(#ffe8ee,#3a1d25);color:light-dark(#e23a5e,#ff8ea6)}
 .l4{padding:4px 8px 4px 4px}
@@ -414,8 +416,19 @@ function whoPass(c){
 }
 // ── 찜·등록·비교 (이 기기에만 저장) ──
 let WISH=get('cc-cart',{}),REG=get('cc-reg',{});
+// ── "N명이 찜했어요": 기기별 임의 번호로 서버에 찜을 올리고, 강좌별 합계만 받는다 (로그인 불필요) ──
+const WC=IDX.sb&&IDX.wishCount?IDX.sb:null;const COUNTS={};let countsFor='';
+const DEV=(()=>{let d=get('cc-dev',null);if(!d){d=(crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16)));put('cc-dev',d)}return d})();
+const rpc=(fn,body)=>fetch(`${WC.url}/rest/v1/rpc/${fn}`,{method:'POST',headers:{apikey:WC.anon,Authorization:'Bearer '+WC.anon,'Content-Type':'application/json'},body:JSON.stringify(body)});
+async function loadCounts(stores){
+  if(!WC||!stores.length)return false;const sig=stores.slice().sort().join(',');if(sig===countsFor)return false;countsFor=sig;
+  try{const r=await rpc('culture_wish_counts',{p_stores:stores});if(!r.ok)return false;(await r.json()).forEach(x=>COUNTS[x.k]=+x.n);return true}catch(e){return false}
+}
+function sendWish(k,on){if(!WC)return;COUNTS[k]=Math.max(0,(COUNTS[k]||0)+(on?1:-1));rpc('culture_wish_set',{p_device:DEV,p_k:k,p_on:on}).catch(()=>{})}
+if(WC&&!get('cc-wsync',false)){Object.keys(get('cc-cart',{})).forEach(k=>rpc('culture_wish_set',{p_device:DEV,p_k:k,p_on:true}).catch(()=>{}));put('cc-wsync',true)}
+const wishCnt=k=>COUNTS[k]||0;
 // ── 카카오 로그인 (Supabase). 등록한 강좌만 로그인이 필요하다. auth 설정이 없으면 이 기기에만 저장 ──
-const AUTH=IDX.auth&&IDX.auth.anon?IDX.auth:null;let SB=null,USER=null,AUTH_READY=!AUTH;
+const AUTH=IDX.sb&&IDX.login?IDX.sb:null;let SB=null,USER=null,AUTH_READY=!AUTH;
 const needLogin=()=>AUTH&&!USER;
 const nick=()=>{const m=(USER&&USER.user_metadata)||{};return m.name||m.full_name||m.nickname||m.preferred_username||'카카오 사용자'};
 async function initAuth(){
@@ -457,6 +470,7 @@ function hello(){
   $('main').innerHTML=`<div class="hello"><h2>어느 문화센터 수업을 볼까요?</h2><p>다니기 편한 백화점·마트 지점을 골라 주세요.</p>
   <button class="big pri" id="pick1">지점 고르기</button></div>`;
 }
+const likeTxt=(k,w)=>`${w?'❤️':'🤍'} 찜${wishCnt(k)?` <small>${wishCnt(k)}</small>`:''}`;
 function card(c){
   const st=c.st;const d=dist(st);const one=c.n<=1;
   const when=c.day?`${c.day} ${c.time.split('~')[0]}`:'일정 여러 개';
@@ -465,7 +479,7 @@ function card(c){
   const dd=dday(c),soon=isSoon(c),kd=kindOf(c);
   return`<article class="it${k?' cmpon':''}">
   <div class="l1"><span class="dot" style="background:var(--${st.c})"></span><span class="br">${CH[st.c]} ${esc(st.n)}</span>${d!=null?`<span class="km">· ${d<1?Math.round(d*1000)+'m':d.toFixed(1)+'km'}</span>`:''}${c.isNew?'<span class="new">새로 열림</span>':''}${soon?`<span class="dday">${dd===0?'오늘 시작':'D-'+dd}</span>`:''}<span class="st ${c.sc}">${ST_LABEL[c.sc]}</span>
-  <button class="likeb" data-ck="${esc(key)}" aria-pressed="${w}" aria-label="찜">${w?'❤️':'🤍'} 찜</button></div>
+  <button class="likeb" data-ck="${esc(key)}" aria-pressed="${w}" aria-label="찜${wishCnt(key)?`, ${wishCnt(key)}명이 찜했어요`:''}">${likeTxt(key,w)}</button></div>
   <a class="hit" href="${url}" target="_blank" rel="noopener">
   <h3 class="tt" title="${esc(c.t)}">${c.pre?`<span class="pre-t">${esc(c.pre)}</span>`:''}${esc(c.name)}</h3>
   <div class="l3"><span class="pill when">${esc(when)}</span>${kd!=='reg'?`<span class="pill kind">${kd==='one'?'하루 특강':'단기'}</span>`:''}<span class="pill">${period}</span>${S.who==='k'&&c.age?`<span class="pill age">${ageText(c.age)}</span>`:''}
@@ -478,6 +492,7 @@ async function render(keep){
   $('age').value=S.age;$('ageY').textContent=S.age>=12?`만 ${Math.floor(S.age/12)}세${S.age%12?` ${S.age%12}개월`:''}`:'돌 전';
   if(!S.sel.length){hello();return}
   if(S.sel.some(id=>!CACHE[id])){$('main').innerHTML='<p class="load">수업을 불러오는 중이에요…</p>';await load(S.sel)}
+  loadCounts(S.sel).then(ch=>{if(ch&&S.view==='find')render(true)});
   if(!keep)S.shown=40;
   const sort=S.sort||'start';
   const q=S.q.toLowerCase();
@@ -504,11 +519,11 @@ async function render(keep){
   const per1=c=>c.fee/c.n;const dd=c=>dist(c.st)??9999;
   const by={start:(a,b)=>(b.isNew-a.isNew)||a.start-b.start||a.time.localeCompare(b.time),
     near:(a,b)=>dd(a)-dd(b)||a.start-b.start||a.time.localeCompare(b.time),
-    price:(a,b)=>per1(a)-per1(b),time:(a,b)=>DAYS.indexOf(a.day[0])-DAYS.indexOf(b.day[0])||a.time.localeCompare(b.time)};
+    price:(a,b)=>per1(a)-per1(b),fav:(a,b)=>wishCnt(ckey(b))-wishCnt(ckey(a))||a.start-b.start,time:(a,b)=>DAYS.indexOf(a.day[0])-DAYS.indexOf(b.day[0])||a.time.localeCompare(b.time)};
   L.sort(by[sort]);
   const head=`<div class="sumrow"><span><strong>${L.length.toLocaleString()}</strong>개 수업${S.who==='k'?` · ${S.age}개월`:''}</span><span class="r">
     <button class="tg" id="okT" aria-pressed="${S.ok}">${S.ok?'✓ ':''}신청 가능만</button>
-    <select class="tg" id="sortT" aria-label="정렬">${S.loc?`<option value="near"${sort==='near'?' selected':''}>가까운 순</option>`:''}<option value="start"${sort==='start'?' selected':''}>개강 빠른 순</option><option value="time"${sort==='time'?' selected':''}>요일·시간 순</option><option value="price"${sort==='price'?' selected':''}>회당 싼 순</option></select></span></div>`;
+    <select class="tg" id="sortT" aria-label="정렬">${S.loc?`<option value="near"${sort==='near'?' selected':''}>가까운 순</option>`:''}<option value="start"${sort==='start'?' selected':''}>개강 빠른 순</option><option value="time"${sort==='time'?' selected':''}>요일·시간 순</option><option value="price"${sort==='price'?' selected':''}>회당 싼 순</option>${WC?`<option value="fav"${sort==='fav'?' selected':''}>찜 많은 순</option>`:''}</select></span></div>`;
   $('main').innerHTML=head+(L.length?`<div class="list">${L.slice(0,S.shown).map(card).join('')}</div>${L.length>S.shown?`<button class="more" id="more">수업 더 보기 (${(L.length-S.shown).toLocaleString()}개 남음)</button>`:''}`
     :`<div class="empty"><b>🧸</b>조건에 맞는 수업이 없어요.<br>${S.ok?"'신청 가능만'을 끄거나 ":''}요일·시간을 바꿔 보세요.${S.who==='k'?'<br>개월수를 한두 달 바꿔 봐도 좋아요.':''}</div>`);
 }
@@ -576,15 +591,15 @@ function wishView(){
   $('vWish').innerHTML=`<div class="vh"><h2>찜한 강좌</h2>${items.length?`<span>${items.length}개 · 합계 <b>${total.toLocaleString()}원</b></span>`:''}</div>`+
     (items.length?Object.entries(by).map(([sid,L])=>{const st=STORES[sid]||{c:'',n:sid};return`<div class="cg"><h3><span class="dot" style="background:var(--${st.c})"></span>${CH[st.c]||''} ${esc(st.n)}</h3>
     ${L.map(([k,v])=>`<div class="ci${CMP.has(k)?' cmpon':''}"><div class="cn">${v.pre?`<small>${esc(v.pre)}</small>`:''}${esc(v.name)}</div>
-    <div class="cm"><span class="pill when">${esc(v.when)}</span><span class="pill">${esc(v.per)}</span>${v.age?`<span class="pill age">${esc(v.age)}</span>`:''}<b>${feeTxt(v)}</b></div>
+    <div class="cm"><span class="pill when">${esc(v.when)}</span><span class="pill">${esc(v.per)}</span>${v.age?`<span class="pill age">${esc(v.age)}</span>`:''}${wishCnt(k)>1?`<span class="pill fans">❤️ ${wishCnt(k)}명이 찜했어요</span>`:''}<b>${feeTxt(v)}</b></div>
     <div class="ca"><button data-rm="${esc(k)}">빼기</button><label class="cmpb"><input type="checkbox" data-cmpw="${esc(k)}"${CMP.has(k)?' checked':''}> 비교</label>
 <a href="${esc(v.url)}" target="_blank" rel="noopener">상세 ›</a></div></div>`).join('')}</div>`}).join('')+
     `<div class="row2"><button class="big sec" id="wCopy">글로 복사 (카톡 공유)</button><button class="big sec" id="wClr">모두 비우기</button></div>`
     :`<div class="empty"><b>♡</b>아직 찜한 강좌가 없어요.<br>지점 찾기에서 마음에 드는 수업의 '♡ 찜'을 눌러 보세요.</div>`);
 }
 $('vWish').addEventListener('click',async e=>{
-  const rm=e.target.closest('[data-rm]');if(rm){delete WISH[rm.dataset.rm];saveWish();wishView();return}
-  if(e.target.id==='wClr'){if(confirm('찜한 강좌를 모두 비울까요?')){WISH={};saveWish();wishView()}return}
+  const rm=e.target.closest('[data-rm]');if(rm){sendWish(rm.dataset.rm,false);delete WISH[rm.dataset.rm];saveWish();wishView();return}
+  if(e.target.id==='wClr'){if(confirm('찜한 강좌를 모두 비울까요?')){Object.keys(WISH).forEach(k=>sendWish(k,false));WISH={};saveWish();wishView()}return}
   if(e.target.id==='wCopy'){const txt=Object.values(WISH).map(v=>{const st=STORES[v.s]||{c:'',n:v.s};return`[${CH[st.c]||''} ${st.n}] ${v.name}\n${v.when} · ${v.per} · ${feeTxt(v)}\n${v.url}`}).join('\n\n');
     try{await navigator.clipboard.writeText(txt);toast('복사했어요. 카톡에 붙여 넣으세요')}catch(_){prompt('아래 글을 복사해 주세요',txt)}}
 });
@@ -639,7 +654,7 @@ $('vMy').addEventListener('click',e=>{
   if(e.target.id==='addReg'){openRegAdd();return}
   if(e.target.id==='login'){SB&&SB.auth.signInWithOAuth({provider:'kakao',options:{redirectTo:location.origin+location.pathname+'#my'}});return}
   if(e.target.id==='logout'){SB&&SB.auth.signOut().then(()=>onUser(null));return}
-  if(e.target.id==='sReset'&&confirm(USER?'이 기기의 찜 기록을 지울까요? (등록한 강좌는 서버에 남아요)':'찜한 강좌와 등록한 강좌 기록을 모두 지울까요?')){WISH={};saveWish();if(!USER){REG={};saveReg()}myView()}
+  if(e.target.id==='sReset'&&confirm(USER?'이 기기의 찜 기록을 지울까요? (등록한 강좌는 서버에 남아요)':'찜한 강좌와 등록한 강좌 기록을 모두 지울까요?')){Object.keys(WISH).forEach(k=>sendWish(k,false));WISH={};saveWish();if(!USER){REG={};saveReg()}myView()}
 });
 $('vMy').addEventListener('change',e=>{
   if(e.target.id==='sBirth'){SET.birth=e.target.value;const a=ageFromBirth(SET.birth);if(a!=null){S.age=a;put('cc-age',a)}}
@@ -672,7 +687,7 @@ function setView(v){
   S.view=v;document.body.dataset.view=v;
   $('vFind').hidden=v!=='find';$('vWish').hidden=v!=='wish';$('vMy').hidden=v!=='my';
   document.querySelectorAll('.tabbar button').forEach(b=>b.toggleAttribute('aria-current',b.dataset.view===v));
-  if(v==='wish')wishView();if(v==='my')myView();if(v==='find')render(true);
+  if(v==='wish'){wishView();const st=[...new Set(Object.values(WISH).map(x=>x.s))];countsFor='';loadCounts(st).then(ch=>{if(ch&&S.view==='wish')wishView()})}if(v==='my')myView();if(v==='find')render(true);
   badges();window.scrollTo(0,0);
 }
 const refresh=()=>S.view==='wish'?wishView():S.view==='find'?render(true):myView();
@@ -683,7 +698,7 @@ $('main').addEventListener('click',e=>{
   if(e.target.id==='pick1'){openSheet();return}
   if(e.target.id==='more'){S.shown+=40;render(true);return}
   if(e.target.closest('#okT')){S.ok=!S.ok;put('cc-ok',S.ok);render();return}
-  const cb=e.target.closest('[data-ck]');if(cb){const k=cb.dataset.ck;if(WISH[k])delete WISH[k];else if(SEEN[k])WISH[k]=snap(SEEN[k]);saveWish();const on=!!WISH[k];cb.setAttribute('aria-pressed',on);cb.textContent=(on?'❤️':'🤍')+' 찜';if(on)toast('찜했어요 · 아래 ‘찜한 강좌’에서 볼 수 있어요');return}
+  const cb=e.target.closest('[data-ck]');if(cb){const k=cb.dataset.ck;if(WISH[k])delete WISH[k];else if(SEEN[k])WISH[k]=snap(SEEN[k]);saveWish();const on=!!WISH[k];sendWish(k,on);cb.setAttribute('aria-pressed',on);cb.innerHTML=likeTxt(k,on);if(on)toast('찜했어요 · 아래 ‘찜한 강좌’에서 볼 수 있어요');return}
 });
 $('main').addEventListener('change',e=>{
   if(e.target.id==='sortT'){S.sort=e.target.value;render();return}

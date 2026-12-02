@@ -24,6 +24,13 @@
 2. 롯데백화점 Incapsula 가 매일 상세 1500건에 막히는지 (`runs/LT.json`). 막히면 `DETAIL_MAX` 를 줄인다
 3. 학기 전환기(2월 말) — 이마트 `em_seasons`, 롯데마트 학기, 신세계 S1~S4
 
+## "N명이 찜했어요" (12/02 코드만, 설정 대기)
+
+- 로그인 없이 기기별 임의 번호(localStorage cc-dev)로 `culture_wish_set` / 합계는 `culture_wish_counts` (wish_count_setup.sql, 표 직접 접근 불가·기기당 300개)
+- `auth.json`: `anon` 을 채우면 켜짐 (`wish_count: true`). 카카오 로그인은 `login: false` 로 따로 꺼 둠
+- 남은 설정: Supabase SQL Editor 에서 wish_count_setup.sql 실행, anon 공개 키를 auth.json 에 넣고 build·푸시
+- 리뷰·커뮤니티는 보류 (사용자 12/02: 악의적 글 걱정, 커뮤니티는 사람 모인 뒤)
+
 ## 카카오 로그인 (12/02 코드만, 설정 대기 — 사용자 "나중에 다시 물어봐줘", 다음 작업 때 먼저 묻기)
 
 - 찜(관심)과 등록한 강좌(실제 결제)는 별개. 등록은 마이 페이지 "＋ 결제한 강좌 추가"(고른 지점 강좌 검색)로만, 결제 인증은 하지 않기로 함(사용자 12/02)

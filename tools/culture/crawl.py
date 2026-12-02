@@ -422,7 +422,10 @@ def build(stores=None):
     d = {"updated": max(meta.values()) if meta else "", "site_updated": meta, "v": KST.strftime("%m%d%H%M"), "total": total,
          "cats": [[k, l] for k, l, _ in CATS] + [["etc", "기타"]], "stores": idx}
     auth = jload(HERE / "auth.json", {})   # 카카오 로그인(Supabase). anon 은 공개 키라 페이지에 넣어도 된다
-    if auth.get("url") and auth.get("anon"): d["auth"] = {"url": auth["url"], "anon": auth["anon"]}
+    if auth.get("url") and auth.get("anon"):
+        d["sb"] = {"url": auth["url"], "anon": auth["anon"]}
+        d["login"] = bool(auth.get("login"))          # 카카오 로그인 (콘솔 설정 끝나면 true)
+        d["wishCount"] = bool(auth.get("wish_count"))  # "N명이 찜했어요" (wish_count_setup.sql 실행 후)
     tpl = (HERE / "template.html").read_text()
     (OUT / "index.html").write_text(tpl.replace("/*__DATA__*/null", json.dumps(d, ensure_ascii=False, separators=(",", ":"))))
 
