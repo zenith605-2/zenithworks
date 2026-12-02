@@ -461,7 +461,10 @@ dialog .sido .chip .hrt-s .hrt{fill:var(--heart);stroke:var(--heart)}
 .fv .favb .hrt{fill:var(--heart);stroke:var(--heart)}
 .view .cg{margin-bottom:4px}
 .view .cg h3,.cg h3{font-size:12px;color:var(--mute);font-weight:700;margin:14px 0 8px}
-.ci{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:none;padding:12px 14px 4px}
+.ci{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:none;padding:12px 14px 4px;position:relative}
+.ci .cn{padding-right:30px}
+.ci .cx{position:absolute;top:6px;right:6px;width:40px;height:40px;display:grid;place-items:center;border:0;background:none;color:var(--mute);cursor:pointer;padding:0}
+.ci .cx svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 .ci.cmpon{outline:2px solid var(--ink);outline-offset:-2px}
 .cn{font-size:15px;font-weight:800;letter-spacing:-.035em}.cn small{font-size:11px;color:var(--mute)}
 .cm{gap:4px 6px}
@@ -735,7 +738,7 @@ function snap(c){const one=c.n<=1;return{s:c.st.id,id:c.id,name:c.name,pre:c.pre
   when:c.day?`${c.day} ${c.time}`:'일정 여러 개',per:c.noPer?'기간은 상세에서':one?`${md(c.start)} 하루`:`${md(c.start)}~${md(c.end)} · ${c.n}회`,
   sd:c.noPer?'':iso(c.start),ed:c.noPer?'':iso(c.end),fee:c.fee,url:link(c.st,c.id),age:c.age?ageText(c.age):'',stat:ST_LABEL[c.sc],at:Date.now()}}
 const saveWish=()=>{put('cc-cart',WISH);badges()},saveReg=()=>{if(!USER)put('cc-reg',REG)};
-function badges(){const n=Object.keys(WISH).length+FAVST.length;$('wishN').hidden=!n;$('wishN').textContent=n;
+function badges(){const n=Object.keys(WISH).length+FAVST.length;$('wishN').hidden=true;
   $('cmpF').hidden=!CMP.size||S.view==='my';$('cmpN').textContent=CMP.size;$('cmpF').disabled=CMP.size<2;
   $('cmpF').firstChild.textContent=CMP.size<2?'하나 더 고르면 비교 ':'비교하기 '}
 const feeTxt=v=>v.fee?v.fee.toLocaleString()+'원':'무료';
@@ -874,9 +877,9 @@ function wishView(){
     :'<p class="hint">지점 고르기에서 지점 이름 옆 하트를 누르면 여기에 모여요.</p>'}
   <div class="vh"><h3 class="sec" style="margin:22px 0 0">찜한 강좌 <small>${items.length}</small></h3>${items.length?`<span>합계 <b>${total.toLocaleString()}원</b></span>`:''}</div>`+
     (items.length?Object.entries(by).map(([sid,L])=>{const st=STORES[sid]||{c:'',n:sid};return`<div class="cg"><h3><span class="dot" style="background:var(--${st.c})"></span>${CH[st.c]||''} ${esc(st.n)}</h3>
-    ${L.map(([k,v])=>`<div class="ci${CMP.has(k)?' cmpon':''}"><div class="cn">${v.pre?`<small>${esc(v.pre)}</small>`:''}${esc(v.name)}</div>
+    ${L.map(([k,v])=>`<div class="ci${CMP.has(k)?' cmpon':''}"><button class="cx" data-rm="${esc(k)}" aria-label="찜 빼기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="cn">${v.pre?`<small>${esc(v.pre)}</small>`:''}${esc(v.name)}</div>
     <div class="cm"><span class="pill when">${esc(v.when)}</span><span class="pill">${esc(v.per)}</span>${v.age?`<span class="pill age">${esc(v.age)}</span>`:''}${wishCnt(k)>1?`<span class="pill fans">${HEART}${wishCnt(k)}명이 찜했어요</span>`:''}<b>${feeTxt(v)}</b></div>
-    <div class="ca"><button data-rm="${esc(k)}">빼기</button><label class="cmpb"><input type="checkbox" data-cmpw="${esc(k)}"${CMP.has(k)?' checked':''}> 비교</label>
+    <div class="ca"><label class="cmpb"><input type="checkbox" data-cmpw="${esc(k)}"${CMP.has(k)?' checked':''}> 비교</label>
 <a href="${esc(v.url)}" target="_blank" rel="noopener">상세 ›</a></div></div>`).join('')}</div>`}).join('')+
     `<div class="row2"><button class="big sec" id="wCopy">글로 복사 (카톡 공유)</button><button class="big sec" id="wClr">모두 비우기</button></div>`
     :`<p class="hint">지점 찾기에서 마음에 드는 수업의 하트를 누르면 여기에 모여요.</p>`);
