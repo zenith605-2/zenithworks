@@ -604,7 +604,7 @@ function myView(){
   const marks={};cur.concat(past).forEach(([k,v],i)=>sessions(v,y,m).forEach(d=>{(marks[d]=marks[d]||[]).push(i%6)}));
   const cells=Array(first).fill('<span></span>').concat(Array.from({length:last},(_,i)=>{const d=i+1;const isT=y===today.getFullYear()&&m===today.getMonth()&&d===today.getDate();
     return`<span class="${isT?'today':''}${marks[d]?' has':''}">${d}${marks[d]?`<i>${marks[d].slice(0,3).map(c=>`<em class="c${c}"></em>`).join('')}</i>`:''}</span>`})).join('');
-  const regItem=([k,v],i,isPast)=>{const st=STORES[v.s]||{c:'',n:v.s};return`<div class="ci"><div class="cn"><small><span class="dot c${i%6}b"></span> ${CH[st.c]||''} ${esc(st.n)} <span class="unv" title="결제 인증 방법은 준비 중이에요">${v.verified?'✓ 인증됨':'미인증'}</span></small>${esc(v.name)}</div>
+  const regItem=([k,v],i,isPast)=>{const st=STORES[v.s]||{c:'',n:v.s};return`<div class="ci"><div class="cn"><small><span class="dot c${i%6}b"></span> ${CH[st.c]||''} ${esc(st.n)}</small>${esc(v.name)}</div>
     <div class="cm"><span class="pill when">${esc(v.when)}</span><span class="pill">${esc(v.per)}</span><b>${feeTxt(v)}</b></div>
     <div class="ca"><button data-unreg="${esc(k)}">${isPast?'기록 지우기':'등록 취소'}</button><a href="${esc(v.url)}" target="_blank" rel="noopener">상세 ›</a></div></div>`};
   const bm=SET.birth;
