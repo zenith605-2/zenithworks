@@ -316,6 +316,9 @@ main{padding-bottom:64px}
 .cmpt td.best{color:var(--ok);font-weight:800}
 .cmpt td a{display:inline-block;color:var(--acc-ink);font-weight:700;text-decoration:none;padding:6px 0;margin-right:10px}
 .cmpt td button{border:0;background:none;color:var(--mute);font-weight:600;cursor:pointer;padding:6px 0}
+.cmpt tr:first-child td{position:relative;padding-right:40px}
+.cmpt td .cx{position:absolute;top:2px;right:2px;width:40px;height:40px;display:grid;place-items:center;padding:0}
+.cmpt td .cx svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 .toast{position:fixed;left:50%;bottom:calc(130px + env(safe-area-inset-bottom));transform:translate(-50%,10px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.2s;z-index:30;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media(prefers-reduced-motion:reduce){.hit{transition:none}.toast{transition:none}}
@@ -852,11 +855,11 @@ $('where').onclick=()=>openSheet();
 // ── 비교 팝업 ──
 function compare(){
   const L=[...CMP.values()];
-  const rows=[['지점',v=>{const st=STORES[v.s]||{c:'',n:v.s};const d=dist(st);return`<span class="dot" style="background:var(--${st.c})"></span> ${CH[st.c]||''} ${esc(st.n)}${d!=null?`<br><small>${d.toFixed(1)}km</small>`:''}`}],
+  const rows=[['지점',v=>{const st=STORES[v.s]||{c:'',n:v.s};const d=dist(st);return`<button class="cx" data-uncmp="${esc(v.s+'|'+v.id)}" aria-label="비교에서 빼기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="dot" style="background:var(--${st.c})"></span> ${CH[st.c]||''} ${esc(st.n)}${d!=null?`<br><small>${d.toFixed(1)}km</small>`:''}`}],
     ['수업',v=>`<b>${esc(v.name)}</b>${v.pre?`<br><small>${esc(v.pre)}</small>`:''}`],
     ['요일·시간',v=>esc(v.when)],['기간',v=>esc(v.per)],['대상',v=>esc(v.age||'—')],
     ['수강료',v=>`<b>${feeTxt(v)}</b>`],['회당',v=>v.fee&&v.n>1?Math.round(v.fee/v.n).toLocaleString()+'원':'—'],['상태',v=>esc(v.stat||'')],
-    ['',v=>`<a href="${esc(v.url)}" target="_blank" rel="noopener">상세 보기 ›</a><button data-uncmp="${esc(v.s+'|'+v.id)}">빼기</button>`]];
+    ['',v=>`<a href="${esc(v.url)}" target="_blank" rel="noopener">상세 보기 ›</a>`]];
   const cheap=Math.min(...L.filter(v=>v.fee).map(v=>v.fee/Math.max(1,v.n)));
   $('kB').innerHTML=`<table class="cmpt"><tbody>${rows.map(([h,f])=>`<tr><th>${h}</th>${L.map(v=>`<td${h==='회당'&&v.fee&&v.fee/Math.max(1,v.n)===cheap&&L.length>1?' class="best"':''}>${f(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 }
@@ -908,9 +911,9 @@ function myView(){
   const marks={};cur.concat(past).forEach(([k,v],i)=>sessions(v,y,m).forEach(d=>{(marks[d]=marks[d]||[]).push(i%6)}));
   const cells=Array(first).fill('<span></span>').concat(Array.from({length:last},(_,i)=>{const d=i+1;const isT=y===today.getFullYear()&&m===today.getMonth()&&d===today.getDate();
     return`<span class="${isT?'today':''}${marks[d]?' has':''}">${d}${marks[d]?`<i>${marks[d].slice(0,3).map(c=>`<em class="c${c}"></em>`).join('')}</i>`:''}</span>`})).join('');
-  const regItem=([k,v],i,isPast)=>{const st=STORES[v.s]||{c:'',n:v.s};return`<div class="ci"><div class="cn"><small><span class="dot c${i%6}b"></span> ${CH[st.c]||''} ${esc(st.n)}${v.kid?` · <b class="kidtag">${esc(v.kid)}</b>`:''}</small>${esc(v.name)}</div>
+  const regItem=([k,v],i,isPast)=>{const st=STORES[v.s]||{c:'',n:v.s};return`<div class="ci"><button class="cx" data-unreg="${esc(k)}" aria-label="${isPast?'기록 지우기':'등록 취소'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="cn"><small><span class="dot c${i%6}b"></span> ${CH[st.c]||''} ${esc(st.n)}${v.kid?` · <b class="kidtag">${esc(v.kid)}</b>`:''}</small>${esc(v.name)}</div>
     <div class="cm"><span class="pill when">${esc(v.when)}</span><span class="pill">${esc(v.per)}</span><b>${feeTxt(v)}</b></div>
-    <div class="ca"><button data-unreg="${esc(k)}">${isPast?'기록 지우기':'등록 취소'}</button><a href="${esc(v.url)}" target="_blank" rel="noopener">상세 ›</a></div></div>`};
+    <div class="ca"><span></span><a href="${esc(v.url)}" target="_blank" rel="noopener">상세 ›</a></div></div>`};
   const login=!AUTH?`<div class="box login"><div><b>로그인</b><p>카카오 로그인을 붙이는 중이에요. <em>준비 중</em></p></div><button class="tg" disabled>로그인</button></div>`
     :!AUTH_READY?`<div class="box login"><div><b>로그인 확인 중…</b></div></div>`
     :USER?`<div class="box login"><div><b>${esc(nick())}님</b><p>카카오로 로그인했어요. 등록한 강좌가 어느 기기에서든 보여요.</p></div><button class="tg" id="logout">로그아웃</button></div>`
