@@ -11,7 +11,10 @@ if [ ! -d "$BOT/.git" ]; then git clone -q "$REPO_URL" "$BOT"; fi
 cd "$BOT"
 git fetch -q origin && git reset -q --hard origin/master   # 복사본은 늘 원격과 같게 (손으로 고치지 않는 폴더)
 # 롯데백화점(LT)은 12/02 상세 1500건 뒤 웹 방화벽이 이 IP 를 막아서 빼 둠. 풀린 걸 확인하고 다시 넣는다(DETAIL_MAX 기본 150).
-SITES=SS,EM,LM python3 -W ignore tools/culture/crawl.py || echo "일부 수집 실패 — 실패한 지점은 직전 데이터 유지 (tools/culture/runs/*.json 확인)"
+# 깃허브 예약 실행(AK·HD)은 건너뛰는 날이 있어서(12/03 안 돌았음), 오늘 기록이 없으면 여기서 같이 받는다.
+SITES=SS,EM,LM
+for c in AK HD; do grep -q "\"run_at\": \"$(date +%F)" "tools/culture/runs/$c.json" || SITES="$SITES,$c"; done
+SITES=$SITES python3 -W ignore tools/culture/crawl.py || echo "일부 수집 실패 — 실패한 지점은 직전 데이터 유지 (tools/culture/runs/*.json 확인)"
 git add class tools/culture/state tools/culture/runs tools/culture/detail_cache.json
 git diff --cached --quiet && exit 0
 git commit -qm "신세계·이마트·롯데마트 강좌 갱신 $(date +%F) (mac)"
