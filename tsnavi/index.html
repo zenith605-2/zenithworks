@@ -1451,16 +1451,19 @@ function startNav(d){try{lpClose()}catch(e){}
 /* 경로: 처음엔 추천 1개만(티맵 경로 11원/건 아끼기), 나머지는 [다른 경로 더 보기] */
 var RTS=null;
 function fetchOpts(list,first){var S0=RTS,d=S0.d,c=S0.c;var mb=$('rtMore');if(mb)mb.remove();var ld=document.createElement('div');ld.className='muted';ld.textContent='경로 찾는 중…';$('rtList').appendChild(ld);
-  Promise.all(list.map(function(o){return fetchRoute(c,d,o[0]).then(function(r){r.opt=o;return r}).catch(function(e){return{err:errText(e),opt:o}})})).then(function(rs){
-    if(RTS!==S0)return;ld.remove();var box=$('rtList'),seen=S0.seen,shown=0;
-    rs.forEach(function(r){if(r.err)return;var key=Math.round(r.dist/100)+'_'+Math.round(r.time/60);if(seen[key]){seen[key].push(r.opt[1]);return}seen[key]=[r.opt[1]];
-      var el=document.createElement('div');el.className='rt';var eta=new Date(Date.now()+r.time*1000),h=eta.getHours(),mins=Math.round(r.time/60);
+  /* 12/03: 세 곳을 다 기다리지 않고 온 순서대로 바로 보여 준다(자리는 OPTS 순서). 안내를 시작했거나 창을 닫았으면 늦게 온 것은 버림 */
+  var box=$('rtList'),seen=S0.seen,shown=0;function live(){return RTS===S0&&$('rtSheet').classList.contains('show')}
+  function addR(r){if(r.err||!live())return;var key=Math.round(r.dist/100)+'_'+Math.round(r.time/60);if(seen[key]){seen[key].push(r.opt[1]);if(seen[key]._k)seen[key]._k.textContent=seen[key].join(' · ');return}seen[key]=[r.opt[1]];
+      var el=document.createElement('div');el.className='rt';el.style.order=OPTS.indexOf(r.opt);var eta=new Date(Date.now()+r.time*1000),h=eta.getHours(),mins=Math.round(r.time/60);
       el.innerHTML='<div class="rk"></div><div class="rm"><b>'+(mins>=60?Math.floor(mins/60)+'시간 '+(mins%60)+'분':mins+'분')+'</b> · '+fmtD(r.dist)+'</div><div class="rs">'+(h<12?'오전 ':'오후 ')+(h%12||12)+':'+String(eta.getMinutes()).padStart(2,'0')+' 도착'+(CFG.tollShow?'<br>통행료 '+tollOf(r.fare).toLocaleString()+'원':'')+' · 전기 약 '+(Math.round(r.dist/1000/CFG.eff*CFG.kwh/100)*100).toLocaleString()+'원</div><div class="tb"></div>';
-      var lab=seen[key];el.querySelector('.rk').textContent=lab[0];el._lab=lab;
+      var lab=seen[key];el.querySelector('.rk').textContent=lab[0];lab._k=el.querySelector('.rk');el._lab=lab;
       var tb=el.querySelector('.tb'),col={1:'#22b14c',2:'#f5b400',3:'#ff7a00',4:'#e3151a'},st=0,cur=r.C[0]||0;for(var i=1;i<=r.S.length-1;i++){var cc=i<r.S.length-1?(r.C[i]||0):-1;if(cc!==cur){var seg=document.createElement('i');seg.style.width=((r.S[i]-r.S[st])/r.dist*100)+'%';seg.style.background=col[cur]||'#2b7bff';tb.appendChild(seg);st=i;cur=cc}}
-      el._r=r;el.onclick=function(){if(rtSel===el){show('rtSheet',0);applyRoute(d,r);return}selRoute(el,d)};box.appendChild(el);shown++;S0.shown++;/* 기본 선택은 티맵 우선: 터널·도로 이름·제한속도가 티맵 경로에만 있음. 티맵이 1.5초 안에 안 오면 먼저 온 것 (11/21) */
-      if(first){if(!r.prov){if(!rtSel||rtSel._auto)setTimeout(function(){selRoute(el,d);el._auto=1},0)}else if(shown===1){var e1=el;setTimeout(function(){if(!rtSel){selRoute(e1,d);e1._auto=1}},1500)}}
-      setTimeout(function(){el.querySelector('.rk').textContent=lab.join(' · ')},0)});
+      el._r=r;el.onclick=function(){if(rtSel===el){show('rtSheet',0);applyRoute(d,r);return}el._auto=0;selRoute(el,d)};box.appendChild(el);shown++;S0.shown++;/* 기본 선택은 티맵 우선: 터널·도로 이름·제한속도가 티맵 경로에만 있음. 티맵이 1.5초 안에 안 오면 먼저 온 것 (11/21) */
+      if(first){if(!r.prov){if(!rtSel||rtSel._auto)setTimeout(function(){if(live()){selRoute(el,d);el._auto=1}},0)}else if(shown===1){var e1=el;setTimeout(function(){if(!rtSel&&live()){selRoute(e1,d);e1._auto=1}},1500)}}
+      }
+  ld.style.order=99;
+  Promise.all(list.map(function(o){return fetchRoute(c,d,o[0]).then(function(r){r.opt=o;addR(r);return r}).catch(function(e){lg(['rtopt',Date.now(),o[0],String(e&&e.message||e).slice(0,80)]);return{err:errText(e),opt:o}})})).then(function(rs){
+    if(RTS!==S0)return;ld.remove();
     if(!S0.shown)box.innerHTML='<div class="item">경로를 찾지 못했습니다: '+((rs[0]||{}).err||'')+'</div>';
     rs.forEach(function(r){if(!r.err&&(!rtBase||r.time<rtBase))rtBase=r.time});
     var rest=OPTS.filter(function(o){return !rs.some(function(r){return r.opt[0]===o[0]})&&!Object.keys(seen).some(function(k){return seen[k].indexOf(o[1])>=0})});
@@ -1499,7 +1502,9 @@ function naverRoute(c,dest,via){var q='start='+c.lo+','+c.la+'&goal='+dest.lo+',
       G.push({la:R[ri][0],lo:R[ri][1],t:t,name:'',pname:pm?pm[1]:'',dir:dm?dm[1].split(/[,·]\s*/).slice(0,2).join(' · '):'',ri:ri,s:S[ri]})});
     G.sort(function(x,y){return x.s-y.s});
     return{R:R,S:S,G:G,C:C,T:T,F:F,V:V,time:Math.round(rt.summary.duration/1000),fare:rt.summary.tollFare||0,dist:S[S.length-1],prov:'naver'}})}
-function fetchRoute(c,dest,opt,via){if(opt==='k')return kakaoRoute(c,dest,via);if(opt==='n')return naverRoute(c,dest,via);
+/* 12/03 실차 '경로검색이 안되는데': 카카오가 25초 넘게 답이 없을 때가 있음 → 회사마다 제한 시간 */
+function fetchRoute(c,dest,opt,via){var ms=opt==='k'||opt==='n'?8000:15000;return new Promise(function(ok,no){var t=setTimeout(function(){no(new Error('응답이 늦습니다'))},ms);fetchRoute0(c,dest,opt,via).then(function(r){clearTimeout(t);ok(r)},function(e){clearTimeout(t);no(e)})})}
+function fetchRoute0(c,dest,opt,via){if(opt==='k')return kakaoRoute(c,dest,via);if(opt==='n')return naverRoute(c,dest,via);
   var body={startX:String(c.lo),startY:String(c.la),endX:String(dest.lo),endY:String(dest.la),reqCoordType:'WGS84GEO',resCoordType:'WGS84GEO',searchOption:opt,trafficInfo:'Y'};
   if(via&&via.length)body.passList=via.map(function(p){return p.lo+','+p.la}).join('_');
   /* 앱과 같은 입구로: 장소 id 를 넘기면 티맵이 단지 출입구로 안내한다 */
