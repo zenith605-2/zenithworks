@@ -295,9 +295,10 @@ main{padding-bottom:64px}
 .calh button{width:40px;height:40px;border:0;border-radius:50%;background:var(--soft);font-size:20px;cursor:pointer}
 .calg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
 .calg>b{font-size:12px;color:var(--mute);font-weight:600;padding:4px 0}
-.calg>span{position:relative;height:42px;border-radius:10px;font-size:14px;padding-top:4px}
-.calg>span.today{background:var(--acc-soft);color:var(--acc-ink);font-weight:800}
-.calg>span.has{font-weight:700}
+.calg>button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;display:block;line-height:1.5;text-align:center}
+.calg>button,.calg>span{position:relative;height:42px;border-radius:10px;font-size:14px;padding-top:4px}
+.calg>.today{background:var(--acc-soft);color:var(--acc-ink);font-weight:800}
+.calg>.has{font-weight:700}
 .calg i{position:absolute;left:0;right:0;bottom:5px;display:flex;justify-content:center;gap:2px}
 .calg em{width:6px;height:6px;border-radius:50%}
 .c0,.c0b{background:#ff7a59}.c1,.c1b{background:#2f9e6e}.c2,.c2b{background:#3b82f6}.c3,.c3b{background:#a855f7}.c4,.c4b{background:#f59e0b}.c5,.c5b{background:#ec4899}
@@ -488,8 +489,14 @@ dialog .sido .chip .hrt-s .hrt{fill:var(--heart);stroke:var(--heart)}
 .calh button{border-radius:0;background:none;border:1px solid var(--line);width:34px;height:34px;font-size:17px}
 .calh b{font-size:15px;font-weight:800}
 .calg>b{font-size:11px;letter-spacing:.08em}
-.calg>span{border-radius:0}
-.calg>span.today{background:none;color:var(--acc);font-weight:800;box-shadow:inset 0 -2px 0 var(--acc)}
+.calg>button{border-radius:0}
+.calg>.today{background:none;color:var(--acc);font-weight:800;box-shadow:inset 0 -2px 0 var(--acc)}
+.calg>button[aria-pressed=true]{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.cald{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+.cald>b{font-size:13px;font-weight:800}
+.cald p{display:flex;gap:12px;margin:8px 0 0;font-size:14px;line-height:1.45;font-weight:700;word-break:keep-all}
+.cald p span{flex:none;font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums}
+.cald p.no{font-weight:500;color:var(--mute)}
 .c0,.c0b{background:var(--acc)}.c1,.c1b{background:var(--sage-i)}.c2,.c2b{background:var(--dusk-i)}.c3,.c3b{background:var(--clay-i)}.c4,.c4b{background:var(--wait)}.c5,.c5b{background:var(--ok)}
 .set label{font-size:14px}
 .set input[type=month],.set select,.kidline .kn,.kidline input[type=month]{border-radius:0;border:1px solid var(--line);background:var(--bg)}
@@ -898,9 +905,9 @@ $('vWish').addEventListener('click',async e=>{
 });
 $('vWish').addEventListener('change',e=>{const k=e.target.dataset.cmpw;if(!k)return;e.target.checked?CMP.set(k,WISH[k]):CMP.delete(k);badges();e.target.closest('.ci').classList.toggle('cmpon',e.target.checked)});
 // ── 마이 페이지: 로그인(준비 중)·내 캘린더·등록한 강좌·지난 강좌·설정 ──
-let calM=new Date(today.getFullYear(),today.getMonth(),1);
+let calM=new Date(today.getFullYear(),today.getMonth(),1),calD=0; // calD = 누른 날짜(0이면 없음)
 function sessions(v,y,m){ // 그 달의 수업 날짜
-  if(!v.sd||!v.ed)return[];const s=fromIso(v.sd),e=fromIso(v.ed);const ds=(v.day||'').split(',').map(d=>(DAYS.indexOf(d)+1)%7).filter(x=>x>=0);
+  if(!v.sd||!v.ed)return[];const s=fromIso(v.sd),e=fromIso(v.ed);const ds=[...(v.day||'')].filter(d=>DAYS.includes(d)).map(d=>(DAYS.indexOf(d)+1)%7); // '화,목' '화/금' '화목' 모두
   const out=[];const last=new Date(y,m+1,0).getDate();
   for(let d=1;d<=last;d++){const t=new Date(y,m,d);if(t>=s&&t<=e&&(ds.length?ds.includes(t.getDay()):+t===+s))out.push(d)}
   return out;
@@ -909,9 +916,11 @@ function myView(){
   const regs=Object.entries(REG).sort((a,b)=>(a[1].sd||'').localeCompare(b[1].sd||''));
   const t=iso(today);const cur=regs.filter(([k,v])=>!v.ed||v.ed>=t),past=regs.filter(([k,v])=>v.ed&&v.ed<t);
   const y=calM.getFullYear(),m=calM.getMonth();const first=(new Date(y,m,1).getDay()+6)%7,last=new Date(y,m+1,0).getDate();
-  const marks={};cur.concat(past).forEach(([k,v],i)=>sessions(v,y,m).forEach(d=>{(marks[d]=marks[d]||[]).push(i%6)}));
+  const marks={},onDay=[];cur.concat(past).forEach(([k,v],i)=>sessions(v,y,m).forEach(d=>{(marks[d]=marks[d]||[]).push(i%6);if(d===calD)onDay.push(v)}));
+  onDay.sort((a,b)=>(a.time||'~').localeCompare(b.time||'~'));
+  const dayBox=calD?`<div class="cald" aria-live="polite"><b>${m+1}월 ${calD}일 ${DAYS[(new Date(y,m,calD).getDay()+6)%7]}요일</b>${onDay.length?onDay.map(v=>`<p><span>${esc(v.time||'시간 미정')}</span>${esc(v.name)}</p>`).join(''):'<p class="no">등록한 수업이 없어요.</p>'}</div>`:'';
   const cells=Array(first).fill('<span></span>').concat(Array.from({length:last},(_,i)=>{const d=i+1;const isT=y===today.getFullYear()&&m===today.getMonth()&&d===today.getDate();
-    return`<span class="${isT?'today':''}${marks[d]?' has':''}">${d}${marks[d]?`<i>${marks[d].slice(0,3).map(c=>`<em class="c${c}"></em>`).join('')}</i>`:''}</span>`})).join('');
+    return`<button type="button" data-cald="${d}" aria-pressed="${d===calD}" class="${isT?'today':''}${marks[d]?' has':''}">${d}${marks[d]?`<i>${marks[d].slice(0,3).map(c=>`<em class="c${c}"></em>`).join('')}</i>`:''}</button>`})).join('');
   const regItem=([k,v],i,isPast)=>{const st=STORES[v.s]||{c:'',n:v.s};return`<div class="ci"><button class="cx" data-unreg="${esc(k)}" aria-label="${isPast?'기록 지우기':'등록 취소'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="cn"><small><span class="dot c${i%6}b"></span> ${CH[st.c]||''} ${esc(st.n)}${v.kid?` · <b class="kidtag">${esc(v.kid)}</b>`:''}</small>${esc(v.name)}</div>
     <div class="cm"><span class="pill when">${esc(v.when)}</span><span class="pill">${esc(v.per)}</span><b>${feeTxt(v)}</b></div>
     <div class="ca"><span></span><a href="${esc(v.url)}" target="_blank" rel="noopener">상세 ›</a></div></div>`};
@@ -924,7 +933,7 @@ function myView(){
   ${locked?`<h3 class="sec">내 캘린더 · 등록한 강좌</h3><div class="box lockbox">카카오 로그인하면 내가 등록한 강좌와 수업 날짜 캘린더를 볼 수 있어요.</div>`:`
   <h3 class="sec">내 캘린더</h3>
   <div class="box cal"><div class="calh"><button id="calP" aria-label="이전 달">‹</button><b>${y}년 ${m+1}월</b><button id="calN" aria-label="다음 달">›</button></div>
-  <div class="calg">${DAYS.map(d=>`<b>${d}</b>`).join('')}${cells}</div>${regs.length?'':'<p class="hint">결제한 강좌를 추가하면 수업 날짜가 여기에 표시돼요.</p>'}</div>
+  <div class="calg">${DAYS.map(d=>`<b>${d}</b>`).join('')}${cells}</div>${dayBox}${regs.length?'':'<p class="hint">결제한 강좌를 추가하면 수업 날짜가 여기에 표시돼요.</p>'}</div>
   <h3 class="sec">등록한 강좌 <small>${cur.length}</small></h3>
   <p class="hint">실제로 결제한 수업이에요. 찜과는 따로 관리돼요.</p>
   <button class="big sec" id="addReg" style="margin-bottom:10px">＋ 결제한 강좌 추가</button>
@@ -941,8 +950,9 @@ function myView(){
   </div>`;
 }
 $('vMy').addEventListener('click',e=>{
-  if(e.target.id==='calP'){calM=new Date(calM.getFullYear(),calM.getMonth()-1,1);myView();return}
-  if(e.target.id==='calN'){calM=new Date(calM.getFullYear(),calM.getMonth()+1,1);myView();return}
+  if(e.target.id==='calP'){calM=new Date(calM.getFullYear(),calM.getMonth()-1,1);calD=0;myView();return}
+  if(e.target.id==='calN'){calM=new Date(calM.getFullYear(),calM.getMonth()+1,1);calD=0;myView();return}
+  const cd=e.target.closest('[data-cald]');if(cd){const d=+cd.dataset.cald;calD=calD===d?0:d;myView();$('vMy').querySelector(`[data-cald="${d}"]`).focus({preventScroll:true});return}
   const u=e.target.closest('[data-unreg]');if(u){delReg(u.dataset.unreg).then(myView);return}
   if(e.target.id==='addReg'){openRegAdd();return}
   if(e.target.id==='kidAdd'){if(KIDS.length>=5)return;KIDS.push({name:ORD[KIDS.length]||'아이',birth:''});saveKids();myView();return}
