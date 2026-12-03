@@ -1854,6 +1854,7 @@ function secDraw(){var b=$('secBar');if(!b)return;var sc=section;if(!sc){if(b.st
   var u=b.querySelector('u');u.style.width=(pct==null?0:pct)+'%';b.querySelector('i').style.display=pct==null?'none':'';b.style.display=''}
 var secEndAt=null,lastPassed=null,target=null,passed={},announced={},lastBeep=0,section=null;
 function fixCam(b){var id=target?target.id:lastPassed;if(id==null||!fix){b.textContent='고칠 카메라 없음';setTimeout(function(){b.textContent='카메라 여기'},1500);return}var fx={};try{fx=JSON.parse(LS.getItem('camfix4')||'{}')}catch(e){}fx[CAMS[id]._k]=[fix.la,fix.lo];LS.setItem('camfix4',JSON.stringify(fx));var old=dist(CAMS[id][0],CAMS[id][1],fix.la,fix.lo);CAMS[id][0]=fix.la;CAMS[id][1]=fix.lo;indexCams(CAMS);passed[id]=Date.now();if(target&&target.id===id)target=null;b.textContent='고침 ('+Math.round(old)+'m 옮김)';setTimeout(function(){b.textContent='카메라 여기'},2500)}
+function hwNow(la,lo){return LIMN.v>=80&&Date.now()-LIMN.t<120000&&dist(la,lo,LIMN.la,LIMN.lo)<600}
 function findAhead(la,lo,h){
   var c0=Math.floor(la*100),c1=Math.floor(lo*100),best=null,RC=!!(NAV&&NAV.cams&&!(NAV.offD>20)); /* 11/25 실차: 경로를 벗어난 동안(다시 찾기 전후)엔 경로 위 카메라만 보던 탓에 바로 앞 아이나비 60 카메라를 놓침 → 벗어나 있으면 안내 없을 때처럼 찾음 */
   for(var a=-1;a<=1;a++)for(var b=-1;b<=1;b++){var ids=GRID[(c0+a)+'_'+(c1+b)];if(!ids)continue;
@@ -1865,6 +1866,8 @@ function findAhead(la,lo,h){
       var df=adiff(h,brg(la,lo,c[0],c[1]));if(Math.abs(df)>(RC?40:curve?30:20))continue;
       /* 안내 없을 때 좌우 범위: 멀수록 방향 오차로 벌어져서 거리에 비례(500m 에서 -25~+40m). 방향이 맞는 카메라는 ±35m 더 넓게. 예전 -6~+28m 고정이라 고속도로 100 카메라를 200m 앞에서야 잡음 (11/21 재생 시험) */
       var lat=d*Math.sin(df*D2R),dirOk=c[7]!=null&&c[7]>=0;if(!(RC)&&(curve?Math.abs(lat)>Math.max(35,d*0.35):(lat<-Math.max(dirOk?35:8,d*0.05)||lat>Math.max(dirOk?35:28,d*0.08))))continue;
+      /* 12/03 실차 '자꾸 옆 차선 카메라가 울린다': 안내 없이 제한 80 이상 도로(순환고속 등)를 달릴 때 나란한 일반도로 30~60 카메라가 울림 → 지금 도로 제한보다 20 넘게 낮은 카메라는 바로 앞(300m 안, 좌우 20m 안)일 때만, 딱 20 낮으면(100 도로의 80) 500m 안·좌우 30m 안. 도로 제한을 잘못 안 경우에도 내 길 카메라는 남게 */
+      if(!(RC)&&hwNow(la,lo)&&c[2]&&c[2]<=LIMN.v-20){var far=c[2]===LIMN.v-20;if(d>(far?500:300)||Math.abs(lat)>(far?30:20))continue}
       if(!(RC)){var rn=roadNowName(la,lo);if(rn&&!camRoadOk(rn,c,roadNowHw()))continue}
       if(!best||d<best.d)best={id:id,c:c,d:d}}}
   return best;
