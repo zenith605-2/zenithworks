@@ -1855,6 +1855,46 @@ function secDraw(){var b=$('secBar');if(!b)return;var sc=section;if(!sc){if(b.st
 var secEndAt=null,lastPassed=null,target=null,passed={},announced={},lastBeep=0,section=null;
 function fixCam(b){var id=target?target.id:lastPassed;if(id==null||!fix){b.textContent='고칠 카메라 없음';setTimeout(function(){b.textContent='카메라 여기'},1500);return}var fx={};try{fx=JSON.parse(LS.getItem('camfix4')||'{}')}catch(e){}fx[CAMS[id]._k]=[fix.la,fix.lo];LS.setItem('camfix4',JSON.stringify(fx));var old=dist(CAMS[id][0],CAMS[id][1],fix.la,fix.lo);CAMS[id][0]=fix.la;CAMS[id][1]=fix.lo;indexCams(CAMS);passed[id]=Date.now();if(target&&target.id===id)target=null;b.textContent='고침 ('+Math.round(old)+'m 옮김)';setTimeout(function(){b.textContent='카메라 여기'},2500)}
 function hwNow(la,lo){return LIMN.v>=80&&Date.now()-LIMN.t<120000&&dist(la,lo,LIMN.la,LIMN.lo)<600}
+/* 도로망 맞추기 (12/03 '옆 차선 카메라가 울린다'): 안내 없을 때 차를 OSM 도로 조각에 맞추고, 이어진 길에 없는 카메라는 뺌. 확실하지 않으면(도로망 없음·맞는 도로 없음) 예전 방식 그대로 */
+var RN={T:{},K:{},N:{},G:{},H:[],P:null,C:{},lg:{},n:0,t:0,la:0,lo:0,gen:1,ok:0};
+function rnAdd(arr){arr.forEach(function(a){var la=a[2],lo=a[3],p=[[la/1e5,lo/1e5]];for(var i=4;i<a.length;i+=2){la+=a[i];lo+=a[i+1];p.push([la/1e5,lo/1e5])}
+  var n0=a[2]+'_'+a[3],n1=la+'_'+lo,key=n0+'|'+n1+'|'+a.length+'|'+a[4]+'_'+a[5];if(RN.K[key])return;var e={k:a[0],ow:a[1],p:p,n0:n0,n1:n1,S:[0],key:key};for(var j=1;j<p.length;j++)e.S.push(e.S[j-1]+dist(p[j-1][0],p[j-1][1],p[j][0],p[j][1]));e.L=e.S[p.length-1];RN.K[key]=e;
+  (RN.N[n0]=RN.N[n0]||[]).push([e,1]);if(!e.ow)(RN.N[n1]=RN.N[n1]||[]).push([e,-1]);
+  var seen={};for(j=1;j<p.length;j++){var x=Math.max(1,Math.ceil((e.S[j]-e.S[j-1])/150));for(var q=0;q<=x;q++){var g=Math.floor((p[j-1][0]+(p[j][0]-p[j-1][0])*q/x)*500)+'_'+Math.floor((p[j-1][1]+(p[j][1]-p[j-1][1])*q/x)*500);if(!seen[g]){seen[g]=1;(RN.G[g]=RN.G[g]||[]).push(e)}}}})}
+/* 점에서 R m 안의 도로 조각들: {e,d,s,b(점 순서 방위)} */
+function rnNear(la,lo,R){var g0=Math.floor(la*500),g1=Math.floor(lo*500),out=[],seen={},kx=111320*Math.cos(la*D2R),ky=110540;
+  for(var a=-1;a<=1;a++)for(var b=-1;b<=1;b++)(RN.G[(g0+a)+'_'+(g1+b)]||[]).forEach(function(e){if(seen[e.key])return;seen[e.key]=1;var bd=1e9,bi=0,bt=0;for(var i=1;i<e.p.length;i++){var x1=(e.p[i-1][1]-lo)*kx,y1=(e.p[i-1][0]-la)*ky,dx=(e.p[i][1]-lo)*kx-x1,dy=(e.p[i][0]-la)*ky-y1,l=dx*dx+dy*dy,t=l?Math.max(0,Math.min(1,-(x1*dx+y1*dy)/l)):0,d=Math.hypot(x1+dx*t,y1+dy*t);if(d<bd){bd=d;bi=i;bt=t}}
+    if(bd<=R)out.push({e:e,d:bd,s:e.S[bi-1]+bt*(e.S[bi]-e.S[bi-1]),b:brg(e.p[bi-1][0],e.p[bi-1][1],e.p[bi][0],e.p[bi][1])})});return out}
+function rnB(e,dir,end){var p=e.p,n=p.length;return end?(dir>0?brg(p[n-2][0],p[n-2][1],p[n-1][0],p[n-1][1]):brg(p[1][0],p[1][1],p[0][0],p[0][1])):(dir>0?brg(p[0][0],p[0][1],p[1][0],p[1][1]):brg(p[n-1][0],p[n-1][1],p[n-2][0],p[n-2][1]))}
+/* e 의 끝에서 이어지는 조각. all=1 이면 회전 포함 전부(되돌기만 뺌), 아니면 '앞으로 갈 만한' 길만 */
+function rnNext(e,dir,all){var o=(RN.N[dir>0?e.n1:e.n0]||[]).filter(function(x){return x[0]!==e});if(all||o.length<2)return o;
+  var b=rnB(e,dir,1),f=o.map(function(x){return{x:x,a:Math.abs(adiff(b,rnB(x[0],x[1],0)))}}).filter(function(x){return x.a<150}),m=Math.min.apply(null,f.map(function(x){return x.a}));
+  if(m<50){f=f.filter(function(x){return x.a<50&&x.a<=m+30});if(e.k===0||e.k===2){var s=f.filter(function(x){return x.x[0].k===e.k});if(s.length)f=s}}
+  return f.map(function(x){return x.x})}
+function rnWalk(st,max,all){var D={},Q=[[0,st.e,st.dir,st.s]],out=[];D[st.e.key+st.dir]=0;
+  while(Q.length){Q.sort(function(a,b){return a[0]-b[0]});var q=Q.shift(),e=q[1],dir=q[2];out.push({e:e,dir:dir,d0:q[0],s:q[3]});var d=q[0]+(dir>0?e.L-q[3]:q[3]);if(d>max||out.length>400)continue;
+    rnNext(e,dir,all).forEach(function(x){var k=x[0].key+x[1];if(D[k]!=null&&D[k]<=d)return;D[k]=d;Q.push([d,x[0],x[1],x[1]>0?0:x[0].L])})}
+  return out}
+/* 한 걸음(10m 이상 움직였을 때): 도로 후보들의 점수(낮을수록 맞음) */
+function rnStep(la,lo,h,now,acc){if(acc>40){RN.H=[];RN.P=null;return}
+  var m=RN.t?dist(la,lo,RN.la,RN.lo):1e9;if(m<10)return;var gap=m>250||now-RN.t>20000;RN.t=now;RN.la=la;RN.lo=lo;
+  var C=[];rnNear(la,lo,35).forEach(function(n){[1,-1].forEach(function(dir){if(dir<0&&n.e.ow)return;var dh=Math.abs(adiff(h,dir>0?n.b:n.b+180));if(dh>45)return;C.push({e:n.e,dir:dir,s:n.s,d:n.d,c:0.35*(n.d*n.d/128+dh*dh/450)})})});
+  if(!C.length){RN.H=[];RN.P=null;return}
+  if(!gap&&RN.H.length){var T={};RN.H.forEach(function(p){rnWalk(p,m+60,1).forEach(function(w){var k=w.e.key+w.dir;(T[k]=T[k]||[]).push([p,w])})});
+    C.forEach(function(c){var best=RN.H[0].c*0.9+5;(T[c.e.key+c.dir]||[]).forEach(function(x){var r=x[1].d0+(c.s-x[1].s)*c.dir;if(r<-25||r>m*1.5+60)return;var q=x[0].c*0.9+Math.abs(r-m)/25;if(q<best)best=q});c.c+=best})}else RN.n=0;
+  RN.n=(RN.n||0)+1;C.sort(function(a,b){return a.c-b.c});var z=C[0].c;C.forEach(function(c){c.c-=z});RN.H=C.filter(function(c){return c.c<8}).slice(0,8);RN.P=null;RN.C={}}
+function rnPath(){if(RN.P)return RN.P;var P={};RN.H.forEach(function(c){if(c.c>2.5)return;rnWalk(c,1050,0).forEach(function(w){P[w.e.key+w.dir]=1})});return RN.P=P}
+/* 카메라가 내 길에 있을 수 있나: 1 그렇다·모르겠다, 0 다른 길 */
+function rnCam(id,c,la,lo){if(!RN.ok||!RN.H.length||RN.n<5||dist(la,lo,RN.la,RN.lo)>60)return 1;RN.C=RN.C||{};if(RN.C[id]!=null)return RN.C[id];
+  var P=rnPath(),on=1e9,mn=1e9,ok9=0,mk=-1,hwc=/고속도로/.test(c[6]||''),L=c[2]||0,ds=c[7]!=null&&c[7]>=0?[c[7]]:c._ds||null;
+  if(!c._rn||c._rg!==RN.gen){c._rn=rnNear(c[0],c[1],60);c._rg=RN.gen}c._rn.forEach(function(n){/* 제한속도·도로 이름으로 그 카메라가 있을 수 없는 도로는 빼고 가장 가까운 도로를 봄 */var k=n.e.k,can=hwc?k<=1:L>=90?k<=3:L>=80?k<=4:true;if(!can)return;
+    [1,-1].forEach(function(dir){if(dir<0&&n.e.ow)return;var b=dir>0?n.b:n.b+180;if(ds&&!ds.some(function(x){return Math.abs(adiff(x,b))<50}))return;if(n.d<mn){mn=n.d;mk=k}if(P[n.e.key+dir]&&n.d<on){on=n.d;ok9=k}})});
+  var ok=mn>45||on<=12||on<=mn+((c._i||c._im)?8:20)||(!ds&&ok9===mk&&on<=45)/* 단속 방향을 모르는 카메라가 같은 종류의 반대 차로에 찍힘: 남겨 둠 */;return RN.C[id]=ok?1:0}
+/* 둘레 1.2km 칸을 받음(한 칸 최대 100KB 압축). 다 받아야 RN.ok=1, 아니면 예전 방식. 칸이 40개 넘으면 비우고 새로 */
+function rnLoad(la,lo){var ks={},ok=1,now=Date.now();[-.011,0,.011].forEach(function(a){[-.014,0,.014].forEach(function(b){ks[Math.floor((la+a)*20)+'_'+Math.floor((lo+b)*20)]=1})});
+  if(Object.keys(RN.T).length>40){RN.T={};RN.K={};RN.N={};RN.G={};RN.H=[];RN.P=null;RN.C={};RN.n=0;RN.gen++}
+  for(var k in ks){if(RN.T[k]===2)continue;ok=0;if(RN.T[k]&&now-RN.T[k]<20000)continue;RN.T[k]=now;rnGet(k,RN.gen)}RN.ok=ok}
+function rnGet(k,g){fetch(DATA+'road/'+k+'.json?v=1').then(function(r){if(r.status===404)return[];if(!r.ok)throw 0;return r.json()}).then(function(a){if(g!==RN.gen)return;rnAdd(a);RN.T[k]=2;RN.H.length&&(RN.P=null,RN.C={})}).catch(function(){})}
 function findAhead(la,lo,h){
   var c0=Math.floor(la*100),c1=Math.floor(lo*100),best=null,RC=!!(NAV&&NAV.cams&&!(NAV.offD>20)); /* 11/25 실차: 경로를 벗어난 동안(다시 찾기 전후)엔 경로 위 카메라만 보던 탓에 바로 앞 아이나비 60 카메라를 놓침 → 벗어나 있으면 안내 없을 때처럼 찾음 */
   for(var a=-1;a<=1;a++)for(var b=-1;b<=1;b++){var ids=GRID[(c0+a)+'_'+(c1+b)];if(!ids)continue;
@@ -1869,6 +1909,7 @@ function findAhead(la,lo,h){
       /* 12/03 실차 '자꾸 옆 차선 카메라가 울린다': 안내 없이 제한 80 이상 도로(순환고속 등)를 달릴 때 나란한 일반도로 30~60 카메라가 울림 → 지금 도로 제한보다 20 넘게 낮은 카메라는 바로 앞(300m 안, 좌우 20m 안)일 때만, 딱 20 낮으면(100 도로의 80) 500m 안·좌우 30m 안. 도로 제한을 잘못 안 경우에도 내 길 카메라는 남게 */
       if(!(RC)&&hwNow(la,lo)&&c[2]&&c[2]<=LIMN.v-20){var far=c[2]===LIMN.v-20;if(d>(far?500:300)||Math.abs(lat)>(far?30:20))continue}
       if(!(RC)){var rn=roadNowName(la,lo);if(rn&&!camRoadOk(rn,c,roadNowHw()))continue}
+      if(!(RC)&&!rnCam(id,c,la,lo)){if(d<400&&!RN.lg[id]){RN.lg[id]=1;lg(['rnx',Date.now(),id,Math.round(d),c[2]])}continue} /* 다른 길 카메라로 보고 뺀 것 기록: 놓침 확인용 */
       if(!best||d<best.d)best={id:id,c:c,d:d}}}
   return best;
 }
@@ -1959,7 +2000,9 @@ function tickBody(){
   else if(!NAV){var d0=new Date(),h0=d0.getHours();var DN=['일','월','화','수','목','금','토'];var tH='<span class="bsearch"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15 15l5 5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>어디로 갈까요?</span><span class="gray">'+(d0.getMonth()+1)+'월 '+d0.getDate()+'일 ('+DN[d0.getDay()]+')</span><span>'+(h0<12?'오전':'오후')+' <b>'+String(h0%12||12).padStart(2,'0')+':'+String(d0.getMinutes()).padStart(2,'0')+'</b></span>';if(bInfoH!==tH){bInfoH=tH;$('bInfo').innerHTML=tH}}
   var over=false,zone=false,alertD=target?alertFor(target.c[2]):alertFor(0);
   if(head!=null&&v>1.5&&CAMS.length){
+    try{rnLoad(la,lo);rnStep(la,lo,head,now,lastAcc)}catch(e){RN.H=[]}
     var t=findAhead(la,lo,head);
+    /* 갈림길에서 다른 쪽으로 들어가 이제 내 길이 아닌 카메라는 놓아 줌 */if(target&&!(NAV&&NAV.cams&&!(NAV.offD>20))&&dist(la,lo,CAMS[target.id][0],CAMS[target.id][1])>40&&Math.abs(adiff(head,brg(la,lo,CAMS[target.id][0],CAMS[target.id][1])))<90&&!rnCam(target.id,CAMS[target.id],la,lo)){target=null;setAlert('','','')}
     try{if(LOGON&&now-(window._mcT||0)>1000){window._mcT=now;var g0=Math.floor(la*100),g1=Math.floor(lo*100),MC=window._mcS=window._mcS||{};for(var ga=-1;ga<=1;ga++)for(var gb=-1;gb<=1;gb++)(GRID[(g0+ga)+'_'+(g1+gb)]||[]).forEach(function(id){var c=CAMS[id];if(MC[id]||(target&&target.id===id))return;var dd=dist(la,lo,c[0],c[1]);if(dd>20)return;if(c[7]!=null&&c[7]>=0&&Math.abs(adiff(head,c[7]))>=60)return;MC[id]=1;lg(['mc',now,id,Math.round(dd),c[2],c[7],passed[id]?1:0,NAV&&NAV.cams?(NAV.cams[id]==null?-1:Math.round(NAV.cams[id]-NAV.s)):-2,NAV&&NAV.offD!=null?Math.round(NAV.offD):-1,c._i?'i':c._im?'im':c._ip?'ip':''])})}}catch(e){} /* 11/25 주행 분석: 방향 맞는 카메라 20m 안을 경고 없이 지나면 이유 단서 기록 (지남 표시·경로 위 여부·경로 이탈 거리) */
     if(target&&(!t||t.id!==target.id)){var tc=CAMS[target.id];var dNow=dist(la,lo,tc[0],tc[1]);var behind=Math.abs(adiff(head,brg(la,lo,tc[0],tc[1])))>90;
       /* 회전·서행으로 카메라가 옆으로 빠지면(진행 방향 40° 밖, 안내 중엔 경로 위가 아니면) 대상에서 놓아 준다 — 옆 도로 카메라를 붙잡고 있던 문제 */
