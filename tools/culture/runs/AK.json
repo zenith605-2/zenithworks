@@ -1,11 +1,12 @@
 {
- "run_at": "2026-12-08 07:10",
- "ok_at": "2026-12-08 07:10",
+ "run_at": "2026-12-08 16:16",
+ "ok_at": "2026-12-08 16:16",
  "counts": {
   "AK-02": 385,
-  "AK-03": 278,
-  "AK-04": 444,
-  "AK-05": 167
+  "AK-03": 279,
+  "AK-04": 512
  },
- "errors": {}
+ "errors": {
+  "AK-05": "ConnectTimeout: HTTPSConnectionPool(host='culture.akplaza.com', port=443): Max retries exceeded with url: /common/change_main_store (Caused by ConnectTimeoutError(<HTTPSConnection(host='culture.akplaza.com', port=443) at 0x7e56f291d940>, 'Connection to culture.akplaza.com timed out. (connect timeout"
+ }
 }
