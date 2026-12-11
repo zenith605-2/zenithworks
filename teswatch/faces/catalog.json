@@ -59,10 +59,10 @@
   },
   {
    "id": "grid",
-   "ver": 3,
+   "ver": 4,
    "apk": "grid.apk",
-   "sha256": "3ebf206929dec26bd4127a6a37eb6cb5ad1a1d4bf717afc0a510ed0fda7c4b3d",
-   "token": "sNzoelGDc97WRsmSBs+g1xg52Ta5Sno/1lVu73e7NZQ=:MS4wLjA=",
+   "sha256": "6eb418b65dfbb53cee050c4f4edeb545061656fc175e027f6b9d6f96cac03851",
+   "token": "EtxgaDLFWtkGjz/tYDSwSafkNYlZ62beSAjjUop+iaM=:MS4wLjA=",
    "thumb": "grid.png",
    "product": "teswatch_face_grid",
    "name": {
