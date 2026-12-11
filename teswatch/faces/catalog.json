@@ -17,10 +17,10 @@
   },
   {
    "id": "retro",
-   "ver": 1,
+   "ver": 2,
    "apk": "retro.apk",
-   "sha256": "0c4d7deb002ab4e3356ce1bd4865cba6665d2ce6cf232ce4a9c06b32e0a7f786",
-   "token": "Iipejt7QFcUFGD2LXVQ2A3m97a9rPJEQcFHRx49jLYk=:MS4wLjA=",
+   "sha256": "d60dc7a282a517ff93c730fd919e270b6be2d8c1687b7d6009385463669554a3",
+   "token": "VhTD+YdD++KoTrp2xdQ4UP8gWqzMEhtNrOpinK0Jl+s=:MS4wLjA=",
    "thumb": "retro.png",
    "product": "teswatch_face_retro",
    "name": {
