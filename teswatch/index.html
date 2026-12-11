@@ -147,7 +147,7 @@ footer a{text-decoration:underline}
   /* 테마 색(앱 tools/make_face_xml.py THEMES 순서, 맨 앞이 기본). 썸네일은 판·색마다 에뮬레이터 실제 화면 */
   var COLORS = [["red","#e22636"],["blue","#3d8bff"],["sky","#2dd4e0"],["violet","#a78bfa"],["pink","#f472b6"],["orange","#ff6b1a"]];
   var cards = [];
-  var SINGLE = {light:1, retro:1};   // 색 설정이 화면에 거의 안 드러나는 판은 한 장만
+  var SINGLE = {light:1};   // 색 설정이 화면에 거의 안 드러나는 판은 한 장만
   function dial(id, name, fallback){
     var d = document.createElement("div"); d.className = "dial";
     (SINGLE[id] ? COLORS.slice(0, 1) : COLORS).forEach(function(c, i){
