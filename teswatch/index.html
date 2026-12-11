@@ -12,8 +12,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
 <style>
-:root{--bg:#0b0d11;--bg2:#13161c;--fg:#eef1f5;--sub:#9aa2ad;--mute:#646c77;--line:#21262e;--acc:#3d8bff;--ring:#2a3039}
-:root[data-theme="light"]{--bg:#f4f5f7;--bg2:#ffffff;--fg:#0f1115;--sub:#5d6470;--mute:#8a919c;--line:#e2e5ea;--acc:#2f6fe8;--ring:#d4d8de}
+:root{--bg:#0b0d11;--bg2:#13161c;--fg:#eef1f5;--sub:#9aa2ad;--mute:#646c77;--line:#21262e;--acc:#e22636;--ring:#2a3039}
+:root[data-theme="light"]{--bg:#f4f5f7;--bg2:#ffffff;--fg:#0f1115;--sub:#5d6470;--mute:#8a919c;--line:#e2e5ea;--acc:#d61f30;--ring:#d4d8de}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--bg);color:var(--fg);font:15px/1.5 "Noto Sans KR",-apple-system,"Apple SD Gothic Neo",sans-serif;-webkit-font-smoothing:antialiased}
@@ -42,7 +42,12 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;heigh
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px 14px;padding:8px 0 12px}
 .face{display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer;background:none;border:0;color:inherit;font:inherit;padding:0}
 .dial{position:relative;width:100%;max-width:168px;aspect-ratio:1;border-radius:50%;background:#000;box-shadow:0 0 0 5px var(--ring),0 0 0 6px var(--line),0 10px 26px #0008;transition:transform .2s}
-.dial img{position:absolute;inset:4%;width:92%;height:92%;object-fit:contain;border-radius:50%}
+.dial img{position:absolute;inset:4%;width:92%;height:92%;object-fit:contain;border-radius:50%;opacity:0;transition:opacity .5s}
+.dial img.on{opacity:1}
+.dots{display:flex;gap:5px;justify-content:center;margin-top:-4px}
+.dots i{width:8px;height:8px;border-radius:50%;opacity:.35;transition:opacity .3s,transform .3s}
+.dots i.on{opacity:1;transform:scale(1.25)}
+.view .dots i{width:14px;height:14px;cursor:pointer}
 .face:hover .dial,.face:focus-visible .dial{transform:translateY(-3px)}
 .face:focus-visible{outline:none}.face:focus-visible .dial{box-shadow:0 0 0 5px var(--acc),0 10px 26px #0008}
 .name{font-weight:700;font-size:14px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
@@ -107,7 +112,7 @@ footer a{text-decoration:underline}
 
 <div class="view" id="view" role="dialog" aria-modal="true">
   <button class="close" id="close" aria-label="닫기">✕</button>
-  <div class="box"><div class="dial"><img id="vimg" alt=""></div><div class="name" id="vname"></div><div class="tag" id="vtag"></div></div>
+  <div class="box" id="vbox"></div>
 </div>
 
 <footer class="wrap">
@@ -139,32 +144,66 @@ footer a{text-decoration:underline}
   var FREE = [["sam","기본","Basic"]];
   var BUNDLE = [["car","차","Car"],["light","라이트","Light"],["modular","모듈","Modular"],["analog","아날로그","Analog"],["big","큰 배터리","Big battery"]];
   var view = document.getElementById("view");
-  function card(src, name, tag, paid){
+  /* 테마 색(앱 tools/make_face_xml.py THEMES 순서, 맨 앞이 기본). 썸네일은 판·색마다 에뮬레이터 실제 화면 */
+  var COLORS = [["red","#e22636"],["blue","#3d8bff"],["sky","#2dd4e0"],["violet","#a78bfa"],["pink","#f472b6"],["orange","#ff6b1a"]];
+  var cards = [];
+  var SINGLE = {light:1, retro:1};   // 색 설정이 화면에 거의 안 드러나는 판은 한 장만
+  function dial(id, name, fallback){
+    var d = document.createElement("div"); d.className = "dial";
+    (SINGLE[id] ? COLORS.slice(0, 1) : COLORS).forEach(function(c, i){
+      var img = document.createElement("img"); img.alt = i ? "" : name; img.loading = "lazy";
+      img.src = "faces/colors/" + id + "_" + c[0] + ".webp";
+      img.onerror = function(){ if (i === 0) { img.src = fallback; img.onerror = null; } else img.remove(); };
+      if (i === 0) img.className = "on";
+      d.appendChild(img);
+    });
+    return d;
+  }
+  function dots(onPick){
+    var w = document.createElement("div"); w.className = "dots";
+    COLORS.forEach(function(c, i){ var e = document.createElement("i"); e.style.background = c[1]; if (!i) e.className = "on"; if (onPick) e.onclick = function(ev){ ev.stopPropagation(); onPick(i); }; w.appendChild(e); });
+    return w;
+  }
+  function show(el, k){
+    var imgs = el.querySelectorAll(".dial img"), ds = el.querySelectorAll(".dots i");
+    imgs.forEach(function(im, j){ im.classList.toggle("on", j === k); });
+    ds.forEach(function(d, j){ d.classList.toggle("on", j === k); });
+  }
+  function card(id, fallback, name, tag, paid){
     var b = document.createElement("button");
     b.className = "face"; b.type = "button";
-    b.innerHTML = '<div class="dial"><img loading="lazy" alt=""></div><div class="name"></div><div class="tag' + (paid ? ' paid' : '') + '"></div>';
-    b.querySelector("img").src = src; b.querySelector("img").alt = name;
-    b.querySelector(".name").textContent = name;
-    b.querySelector(".tag").textContent = tag;
+    b.appendChild(dial(id, name, fallback));
+    var n = document.createElement("div"); n.className = "name"; n.textContent = name; b.appendChild(n);
+    if (!SINGLE[id]) b.appendChild(dots());
+    var t = document.createElement("div"); t.className = "tag" + (paid ? " paid" : ""); t.textContent = tag; b.appendChild(t);
     b.onclick = function(){
-      document.getElementById("vimg").src = src;
-      document.getElementById("vname").textContent = name;
-      var vt = document.getElementById("vtag"); vt.textContent = tag; vt.className = "tag" + (paid ? " paid" : "");
-      view.classList.add("on");
+      var box = document.getElementById("vbox"); box.innerHTML = "";
+      box.appendChild(dial(id, name, fallback));
+      var vn = document.createElement("div"); vn.className = "name"; vn.textContent = name; box.appendChild(vn);
+      if (!SINGLE[id]) box.appendChild(dots(function(k){ vk = k; show(box, k); }));
+      var vt = document.createElement("div"); vt.className = "tag" + (paid ? " paid" : ""); vt.textContent = tag; box.appendChild(vt);
+      vk = 0; view.classList.add("on");
     };
+    cards.push(b);
     return b;
   }
+  /* 색이 차례로 바뀐다(움짤처럼). 큰 보기에서는 점을 눌러 고른 색에 멈춘다 */
+  var k = 0, vk = 0;
+  setInterval(function(){
+    k = (k + 1) % COLORS.length;
+    cards.forEach(function(c){ if (c.querySelectorAll(".dial img").length > 1) show(c, k); });
+  }, 1400);
   var free = document.getElementById("free");
-  FREE.forEach(function(f){ free.appendChild(card("faces/builtin/" + f[0] + ".png", f[1 + L], T.tagFree[L], false)); });
+  FREE.forEach(function(f){ free.appendChild(card(f[0], "faces/builtin/" + f[0] + ".png", f[1 + L], T.tagFree[L], false)); });
   var bundle = document.getElementById("bundle");
-  BUNDLE.forEach(function(f){ bundle.appendChild(card("faces/builtin/" + f[0] + ".png", f[1 + L], T.tagBundle[L], true)); });
+  BUNDLE.forEach(function(f){ bundle.appendChild(card(f[0], "faces/builtin/" + f[0] + ".png", f[1 + L], T.tagBundle[L], true)); });
 
   /* 추가 판(하나씩만 판매): 앱이 읽는 목록과 같은 파일이라 사이트에 판을 올리면 여기에도 바로 보인다 */
   var paid = document.getElementById("paid");
   fetch("faces/catalog.json", {cache:"no-cache"}).then(function(r){ return r.json(); }).then(function(c){
     (c.faces || []).forEach(function(f){
       var n = (f.name && (f.name[en ? "en" : "ko"] || f.name.en)) || f.id;
-      paid.appendChild(card("faces/" + f.thumb, n, T.tagPaid[L], true));
+      paid.appendChild(card(f.id, "faces/" + f.thumb, n, T.tagPaid[L], true));
     });
   }).catch(function(){});
 
