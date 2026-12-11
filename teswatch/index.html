@@ -82,14 +82,17 @@ footer a{text-decoration:underline}
 
   <div class="tabs" role="group">
     <button data-f="all" aria-pressed="true" data-t="all">전체</button>
-    <button data-f="free" aria-pressed="false" data-t="free">기본</button>
-    <button data-f="paid" aria-pressed="false" data-t="paid">추가</button>
+    <button data-f="free" aria-pressed="false" data-t="free">무료</button>
+    <button data-f="paid" aria-pressed="false" data-t="paid">유료</button>
   </div>
 
-  <div class="group" data-g="free"><h2 data-t="freeH">기본 워치페이스</h2><span data-t="freeS">앱에 포함</span></div>
+  <div class="group" data-g="free"><h2 data-t="freeH">무료</h2><span data-t="freeS">앱에 포함</span></div>
   <div class="grid" id="free" data-g="free"></div>
 
-  <div class="group" data-g="paid"><h2 data-t="paidH">추가 워치페이스</h2><span data-t="paidS">5종 묶음 ₩7,500</span></div>
+  <div class="group" data-g="paid"><h2 data-t="bundleH">5종 묶음</h2><span data-t="bundleS">묶음 ₩7,500 · 하나씩 ₩1,900</span></div>
+  <div class="grid" id="bundle" data-g="paid"></div>
+
+  <div class="group" data-g="paid"><h2 data-t="paidH">추가</h2><span data-t="paidS">하나씩 ₩1,900</span></div>
   <div class="grid" id="paid" data-g="paid"></div>
 
   <section class="how">
@@ -118,24 +121,23 @@ footer a{text-decoration:underline}
   var T = {
     play:["Google Play","Google Play"], title:["테슬라를 손목 위에","Your Tesla on your wrist"],
     lead:["차 배터리·주행거리·잠금을 보여 주는 워치페이스","Watch faces that show battery, range and lock"],
-    all:["전체","All"], free:["기본","Included"], paid:["추가","Add-on"],
-    freeH:["기본 워치페이스","Included faces"], freeS:["앱에 포함","Free with the app"],
-    paidH:["추가 워치페이스","Add-on faces"], paidS:["5종 묶음 ₩7,500","Bundle of 5 · $5.99"],
+    all:["전체","All"], free:["무료","Free"], paid:["유료","Paid"],
+    freeH:["무료","Free"], freeS:["앱에 포함","Included with the app"],
+    bundleH:["5종 묶음","Bundle of 5"], bundleS:["묶음 ₩7,500 · 하나씩 ₩1,900","Bundle $5.99 · each $1.49"],
+    paidH:["추가","More faces"], paidS:["하나씩 ₩1,900","$1.49 each"],
     howH:["넣는 방법","How to add"], how1:["워치에서 TesWatch 설치","Install TesWatch on your watch"],
     how2:["앱 메뉴 → 워치페이스","Open the app → Watch faces"], how3:["원하는 판을 눌러 바로 적용","Tap a face to apply it"],
     note:["Tesla와 관련 없는 개인 개발 앱입니다.","Independent app, not affiliated with Tesla."], privacy:["개인정보처리방침","Privacy policy"],
-    tagFree:["기본 포함","Included"], tagPaid:["₩1,900","$1.49"]
+    tagFree:["무료","Free"], tagBundle:["묶음 포함","In bundle"], tagPaid:["₩1,900","$1.49"]
   };
   var L = en ? 1 : 0;
   if (en) document.documentElement.lang = "en";
   try { if (localStorage.getItem("theme") === "light") document.documentElement.dataset.theme = "light"; } catch (e) {}
   document.querySelectorAll("[data-t]").forEach(function(el){ var v = T[el.dataset.t]; if (v) el.textContent = v[L]; });
 
-  /* 기본 판(앱 안에 들어 있는 것) */
-  var BUILTIN = [
-    ["sam","기본","Basic"],["car","차","Car"],["light","라이트","Light"],
-    ["modular","모듈","Modular"],["analog","아날로그","Analog"],["big","큰 배터리","Big battery"]
-  ];
+  /* 앱 안에 든 판: 기본만 무료, 나머지 5종은 묶음(앱 Pro.kt FREE·BUNDLE 과 같게) */
+  var FREE = [["sam","기본","Basic"]];
+  var BUNDLE = [["car","차","Car"],["light","라이트","Light"],["modular","모듈","Modular"],["analog","아날로그","Analog"],["big","큰 배터리","Big battery"]];
   var view = document.getElementById("view");
   function card(src, name, tag, paid){
     var b = document.createElement("button");
@@ -153,9 +155,11 @@ footer a{text-decoration:underline}
     return b;
   }
   var free = document.getElementById("free");
-  BUILTIN.forEach(function(f){ free.appendChild(card("faces/builtin/" + f[0] + ".png", f[1 + L], T.tagFree[L], false)); });
+  FREE.forEach(function(f){ free.appendChild(card("faces/builtin/" + f[0] + ".png", f[1 + L], T.tagFree[L], false)); });
+  var bundle = document.getElementById("bundle");
+  BUNDLE.forEach(function(f){ bundle.appendChild(card("faces/builtin/" + f[0] + ".png", f[1 + L], T.tagBundle[L], true)); });
 
-  /* 추가 판: 앱이 읽는 목록과 같은 파일이라 사이트에 판을 올리면 여기에도 바로 보인다 */
+  /* 추가 판(하나씩만 판매): 앱이 읽는 목록과 같은 파일이라 사이트에 판을 올리면 여기에도 바로 보인다 */
   var paid = document.getElementById("paid");
   fetch("faces/catalog.json", {cache:"no-cache"}).then(function(r){ return r.json(); }).then(function(c){
     (c.faces || []).forEach(function(f){
