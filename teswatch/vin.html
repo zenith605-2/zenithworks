@@ -60,7 +60,9 @@
   btn.addEventListener("click", function () {
     var v = clean(input.value);
     if (!ok || !valid(v)) return;
-    location.replace(back + "?vin=" + encodeURIComponent(v));
+    /* 원격 인증 통로가 붙여 보낸 state 를 꼭 돌려준다(삼성 Galaxy Watch Manager 는 state 로 돌아갈 곳을 찾는다, 12/11 폰 로그). code 에도 같이 */
+    var st = q.get("state");
+    location.replace(back + "?vin=" + encodeURIComponent(v) + "&code=" + encodeURIComponent(v) + (st ? "&state=" + encodeURIComponent(st) : ""));
   });
 })();
 </script>
