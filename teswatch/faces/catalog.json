@@ -1,0 +1,75 @@
+{
+ "v": 1,
+ "faces": [
+  {
+   "id": "tactical",
+   "ver": 1,
+   "apk": "tactical.apk",
+   "sha256": "e3ff2341d48ae0c70b8a36bc85982463e26721a87a700cdc9850465aca8d6f4c",
+   "token": "LDxo383P7Q7B8KYsFBzRnVD1NAu0z7LqvmvRimx7Jqk=:MS4wLjA=",
+   "thumb": "tactical.png",
+   "product": "teswatch_face_tactical",
+   "name": {
+    "en": "Tactical",
+    "ko": "전술"
+   },
+   "minApp": 7
+  },
+  {
+   "id": "retro",
+   "ver": 1,
+   "apk": "retro.apk",
+   "sha256": "0c4d7deb002ab4e3356ce1bd4865cba6665d2ce6cf232ce4a9c06b32e0a7f786",
+   "token": "Iipejt7QFcUFGD2LXVQ2A3m97a9rPJEQcFHRx49jLYk=:MS4wLjA=",
+   "thumb": "retro.png",
+   "product": "teswatch_face_retro",
+   "name": {
+    "en": "Retro LCD",
+    "ko": "레트로 LCD"
+   },
+   "minApp": 7
+  },
+  {
+   "id": "dash",
+   "ver": 1,
+   "apk": "dash.apk",
+   "sha256": "125d53032526b943ada0945aadb8e81f25c9e567b34be33b3c71c842dc084e1d",
+   "token": "eiYyzBy/k0uCWus9nHCfuVCZ4tgoj2nocL3VFe7DY0o=:MS4wLjA=",
+   "thumb": "dash.png",
+   "product": "teswatch_face_dash",
+   "name": {
+    "en": "Dash",
+    "ko": "계기판"
+   },
+   "minApp": 7
+  },
+  {
+   "id": "charge",
+   "ver": 1,
+   "apk": "charge.apk",
+   "sha256": "937b92f49df2404ef3adef277245446eacdb02aa1702b7aeddaefcc7857ae9cb",
+   "token": "KJnOiDnm6jyon8jlZKEZRUexm3jcS006vDnwu4YlRWY=:MS4wLjA=",
+   "thumb": "charge.png",
+   "product": "teswatch_face_charge",
+   "name": {
+    "en": "Charge",
+    "ko": "충전"
+   },
+   "minApp": 7
+  },
+  {
+   "id": "grid",
+   "ver": 1,
+   "apk": "grid.apk",
+   "sha256": "d172ce3e0c107c309f9c0234d5e49506a0b5ac4d88baedaa4b61f35a381422cb",
+   "token": "Wkjyk3yaG28Nwr9k4FINnHfjlZ4wfoIA1RFXa9V1Lpo=:MS4wLjA=",
+   "thumb": "grid.png",
+   "product": "teswatch_face_grid",
+   "name": {
+    "en": "Grid",
+    "ko": "격자"
+   },
+   "minApp": 7
+  }
+ ]
+}
