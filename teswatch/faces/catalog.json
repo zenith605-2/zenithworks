@@ -45,10 +45,10 @@
   },
   {
    "id": "charge",
-   "ver": 2,
+   "ver": 3,
    "apk": "charge.apk",
-   "sha256": "c4c0be532937bcc8c1c4bc5e9d614c6452482807ea812e101fda22f2a7b6a8a9",
-   "token": "GPMBBvXnq8teHuztDAZOvTWRzpEEmeYnd/2hOj/v2Lw=:MS4wLjA=",
+   "sha256": "d1b268a3024253f3d0b4a031d8f2eec43c7df85b3d257ba7547dc73d76fa1c96",
+   "token": "QLjjOzY5qXQqqDGqkOFCFQVX2ZftAp1wVXrhxP19FYU=:MS4wLjA=",
    "thumb": "charge.png",
    "product": "teswatch_face_charge",
    "name": {
@@ -59,10 +59,10 @@
   },
   {
    "id": "grid",
-   "ver": 2,
+   "ver": 3,
    "apk": "grid.apk",
-   "sha256": "8a042524defd2c8dd901b971e67db0b9d77c5884094d52476ee59d664d75f9bf",
-   "token": "DY2uKjF5To1DO7DF/kk8UpVgUtUriHTOsyTi6O4hpq0=:MS4wLjA=",
+   "sha256": "3ebf206929dec26bd4127a6a37eb6cb5ad1a1d4bf717afc0a510ed0fda7c4b3d",
+   "token": "sNzoelGDc97WRsmSBs+g1xg52Ta5Sno/1lVu73e7NZQ=:MS4wLjA=",
    "thumb": "grid.png",
    "product": "teswatch_face_grid",
    "name": {
