@@ -3,10 +3,10 @@
  "faces": [
   {
    "id": "tactical",
-   "ver": 2,
+   "ver": 3,
    "apk": "tactical.apk",
-   "sha256": "ca95dddf1626874f0d7e3b71b5bbb0dd2143b6f52d2544b66cf6fd76c0d06e5b",
-   "token": "AFaaW/NMfopw6jT/fvb9tQ8t+MAnHAd0RV38C5vIxHE=:MS4wLjA=",
+   "sha256": "dd922e235f7dd2ee0f611403f27ab004644e13f685a2588cbae8986a19c21b90",
+   "token": "+Eexx2YR2ndg06QTN9lVJavNIvlpYH7d2Y4noRA73j0=:MS4wLjA=",
    "thumb": "tactical.png",
    "product": "teswatch_face_tactical",
    "name": {
@@ -17,10 +17,10 @@
   },
   {
    "id": "retro",
-   "ver": 4,
+   "ver": 5,
    "apk": "retro.apk",
-   "sha256": "abc86a2c75fb3cb2d1851fb4d50c5d2980e2a1d6f1d750546ba22b4b69b18b5d",
-   "token": "lNWy6wxjTLEyNO+ya48noGg6tz8AiTrQKBzrDqDhuVQ=:MS4wLjA=",
+   "sha256": "f4f2569aa3609c5166e849d9b27572e7a3d4109a2925512de753f6c72385f4a8",
+   "token": "2VWec4105fhSQqxWEeftZBvd2x+uqaK3jXqGBVKuZAg=:MS4wLjA=",
    "thumb": "retro.png",
    "product": "teswatch_face_retro",
    "name": {
@@ -31,10 +31,10 @@
   },
   {
    "id": "dash",
-   "ver": 2,
+   "ver": 3,
    "apk": "dash.apk",
-   "sha256": "8a0e126f2dbcd370a881b3a1fbccbc202f8a31727662de634b5828de518e1501",
-   "token": "DaN82bcXK9TXnSpYIfzFgr6asSJRYmrpgq478HYG6BA=:MS4wLjA=",
+   "sha256": "6661be0c26446a1e33cadd546813e6dd4f4caf542ffbc88a1be043ca73f3a285",
+   "token": "/lqgeNEqQ8d0dBrVQFmrlAYg5Jl/uXSq050wElnd7Ag=:MS4wLjA=",
    "thumb": "dash.png",
    "product": "teswatch_face_dash",
    "name": {
@@ -45,10 +45,10 @@
   },
   {
    "id": "charge",
-   "ver": 3,
+   "ver": 4,
    "apk": "charge.apk",
-   "sha256": "d1b268a3024253f3d0b4a031d8f2eec43c7df85b3d257ba7547dc73d76fa1c96",
-   "token": "QLjjOzY5qXQqqDGqkOFCFQVX2ZftAp1wVXrhxP19FYU=:MS4wLjA=",
+   "sha256": "a655d63b59adfff2b0dbcab25b8002c3fe03e124c3a9c8b1a112ecc397be359d",
+   "token": "0MG/KJhMuPxX/IuCa6ICTq/a8mvIETUML52HXkcWf/Q=:MS4wLjA=",
    "thumb": "charge.png",
    "product": "teswatch_face_charge",
    "name": {
@@ -59,10 +59,10 @@
   },
   {
    "id": "grid",
-   "ver": 4,
+   "ver": 5,
    "apk": "grid.apk",
-   "sha256": "6eb418b65dfbb53cee050c4f4edeb545061656fc175e027f6b9d6f96cac03851",
-   "token": "EtxgaDLFWtkGjz/tYDSwSafkNYlZ62beSAjjUop+iaM=:MS4wLjA=",
+   "sha256": "49e06f7b96c866eca2f2931831c5db901d15cfdd9286c0685912752c2c104593",
+   "token": "ewjqGt+nMuUgU2Cjx3oBAWgQGfGsDLQv8iw5En4Vids=:MS4wLjA=",
    "thumb": "grid.png",
    "product": "teswatch_face_grid",
    "name": {
