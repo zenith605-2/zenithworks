@@ -70,6 +70,48 @@
     "ko": "격자"
    },
    "minApp": 7
+  },
+  {
+   "id": "dark",
+   "ver": 1,
+   "apk": "dark.apk",
+   "sha256": "debfd20980f72f92c67474dc6b1b204e23314b3f7173e0a5e8b8581d31ab425b",
+   "token": "Nt1q+16KWE6LC5mDyYLBjUL0YLx3FrJg0CWgOKq2zGc=:MS4wLjA=",
+   "thumb": "dark.png",
+   "product": "teswatch_face_dark",
+   "name": {
+    "en": "Dark",
+    "ko": "다크"
+   },
+   "minApp": 32
+  },
+  {
+   "id": "lightb",
+   "ver": 1,
+   "apk": "lightb.apk",
+   "sha256": "cbd8cd63cd764d0c9494a236d708a0a33a60a7edc5110c1fce6f1f85db013b5a",
+   "token": "KZQjw1t3NIiTwo8ZRdGCmhEb+bMrtmBZvsfcfGAI43o=:MS4wLjA=",
+   "thumb": "lightb.png",
+   "product": "teswatch_face_lightb",
+   "name": {
+    "en": "Light B",
+    "ko": "라이트 B"
+   },
+   "minApp": 32
+  },
+  {
+   "id": "darkb",
+   "ver": 1,
+   "apk": "darkb.apk",
+   "sha256": "4e969f6ec487dcd97e8d63637366ea6577e83956a840c37fed96da5ade86be3e",
+   "token": "ok2y3HQ/uZdAHAjwmuR9T8VYy8GeIYK87fr/0yI6HdM=:MS4wLjA=",
+   "thumb": "darkb.png",
+   "product": "teswatch_face_darkb",
+   "name": {
+    "en": "Dark B",
+    "ko": "다크 B"
+   },
+   "minApp": 32
   }
  ]
 }
