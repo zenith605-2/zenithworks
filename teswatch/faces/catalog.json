@@ -115,10 +115,10 @@
   },
   {
    "id": "terminal",
-   "ver": 1,
+   "ver": 2,
    "apk": "terminal.apk",
-   "sha256": "ff52887bddd9f6cb0fab5e48c99e48fdcb63b9c903bd533a8e2dac84a6e6143d",
-   "token": "eNaClkmDgdRuweWK9/8VeAA7CVEmVcKhIXqo59IChg0=:MS4wLjA=",
+   "sha256": "2fc34721d003c59c938745b4eefe46e81349c92ef550a0e972bd1e3a21357229",
+   "token": "Lj6lDM+HLdq6EgU2j1pkbe3xEsesYKDMFQm6isyt9fw=:MS4wLjA=",
    "thumb": "terminal.png",
    "product": "teswatch_face_terminal",
    "name": {
