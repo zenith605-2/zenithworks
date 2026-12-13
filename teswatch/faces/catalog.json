@@ -87,10 +87,10 @@
   },
   {
    "id": "lightb",
-   "ver": 2,
+   "ver": 3,
    "apk": "lightb.apk",
-   "sha256": "531dc21e3f4199074e8288d0af3f55b10646f1c9ab21a50c7be2c812e36b880e",
-   "token": "KH2b1F8Q+2L1dPipMdL+zbg/fXpN0ioBwzALaJXH56o=:MS4wLjA=",
+   "sha256": "f966fb4a6b57020fd3e35e8c2308bfd7241eebbebc3017aeb64c7c6b6aa21c09",
+   "token": "vSOxn27plBwmD2VEZJ5vS0ei8XmE353oxCPlzdzUFMw=:MS4wLjA=",
    "thumb": "lightb.png",
    "product": "teswatch_face_lightb",
    "name": {
