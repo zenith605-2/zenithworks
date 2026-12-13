@@ -112,6 +112,20 @@
     "ko": "다크 B"
    },
    "minApp": 32
+  },
+  {
+   "id": "terminal",
+   "ver": 1,
+   "apk": "terminal.apk",
+   "sha256": "ff52887bddd9f6cb0fab5e48c99e48fdcb63b9c903bd533a8e2dac84a6e6143d",
+   "token": "eNaClkmDgdRuweWK9/8VeAA7CVEmVcKhIXqo59IChg0=:MS4wLjA=",
+   "thumb": "terminal.png",
+   "product": "teswatch_face_terminal",
+   "name": {
+    "en": "Terminal",
+    "ko": "터미널"
+   },
+   "minApp": 7
   }
  ]
 }
