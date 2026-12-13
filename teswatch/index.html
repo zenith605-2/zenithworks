@@ -96,7 +96,7 @@ footer a{text-decoration:underline}
     <button data-f="paid" aria-pressed="false" data-t="paid">유료</button>
   </div>
 
-  <div class="group" data-g="free"><h2 data-t="freeH">무료</h2><span data-t="freeS">앱에 포함</span></div>
+  <div class="group" data-g="free"><h2 data-t="freeH">무료</h2><span data-t="freeS">8종 무료</span></div>
   <div class="grid" id="free" data-g="free"></div>
 
   <div class="group" data-g="paid"><h2 data-t="paidH">유료</h2><span data-t="paidS">하나씩 ₩1,900</span></div>
@@ -129,7 +129,7 @@ footer a{text-decoration:underline}
     play:["Google Play","Google Play"], title:["테슬라를 손목 위에","Your Tesla on your wrist"],
     lead:["차 배터리·주행거리·잠금을 보여 주는 워치페이스","Watch faces that show battery, range and lock"],
     all:["전체","All"], free:["무료","Free"], paid:["유료","Paid"],
-    freeH:["무료","Free"], freeS:["앱에 포함","Included with the app"],
+    freeH:["무료","Free"], freeS:["8종 무료","8 faces free"],
     paidH:["유료","Paid"], paidS:["하나씩 ₩1,900","$1.49 each"],
     howH:["넣는 방법","How to add"], how1:["워치에서 TesWatch 설치","Install TesWatch on your watch"],
     how2:["앱 메뉴 → 워치페이스","Open the app → Watch faces"], how3:["원하는 판을 눌러 바로 적용","Tap a face to apply it"],
@@ -193,6 +193,7 @@ footer a{text-decoration:underline}
     k = (k + 1) % COLORS.length;
     cards.forEach(function(c){ if (c.querySelectorAll(".dial img").length > 1) show(c, k); });
   }, 1400);
+  var SITE_FREE = {charge:1, grid:1};   // 사이트 판 중 무료(12/13, 앱 Pro.FREE 와 같게)
   var free = document.getElementById("free");
   FREE.forEach(function(f){ free.appendChild(card(f[0], "faces/builtin/" + f[0] + ".png", f[1 + L], T.tagFree[L], false)); });
 
@@ -201,7 +202,8 @@ footer a{text-decoration:underline}
   fetch("faces/catalog.json", {cache:"no-cache"}).then(function(r){ return r.json(); }).then(function(c){
     (c.faces || []).forEach(function(f){
       var n = (f.name && (f.name[en ? "en" : "ko"] || f.name.en)) || f.id;
-      paid.appendChild(card(f.id, "faces/" + f.thumb, n, T.tagPaid[L], true));
+      if (SITE_FREE[f.id]) free.appendChild(card(f.id, "faces/" + f.thumb, n, T.tagFree[L], false));   // 무료 사이트 판은 무료 칸에
+      else paid.appendChild(card(f.id, "faces/" + f.thumb, n, T.tagPaid[L], true));
     });
   }).catch(function(){});
 
