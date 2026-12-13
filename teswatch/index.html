@@ -136,9 +136,8 @@ footer a{text-decoration:underline}
   try { if (localStorage.getItem("theme") === "light") document.documentElement.dataset.theme = "light"; } catch (e) {}
   document.querySelectorAll("[data-t]").forEach(function(el){ var v = T[el.dataset.t]; if (v) el.textContent = v[L]; });
 
-  /* 앱 안에 든 판: 기본만 무료, 나머지 5종도 하나씩 판다(12/13 묶음 판매 중지, 앱 Pro.kt FREE 와 같게) */
-  var FREE = [["sam","기본","Basic"]];
-  var BUNDLE = [["car","차","Car"],["light","라이트","Light"],["modular","모듈","Modular"],["analog","아날로그","Analog"],["big","큰 배터리","Big battery"]];
+  /* 앱 안에 든 판 6종은 모두 무료(12/13 사용자 "묶음 5종은 그냥 기본으로", 앱 Pro.kt FREE 와 같게) */
+  var FREE = [["sam","기본","Basic"],["car","차","Car"],["light","라이트","Light"],["modular","모듈","Modular"],["analog","아날로그","Analog"],["big","큰 배터리","Big battery"]];
   var view = document.getElementById("view");
   /* 테마 색(앱 tools/make_face_xml.py THEMES 순서, 맨 앞이 기본). 썸네일은 판·색마다 에뮬레이터 실제 화면 */
   var COLORS = [["red","#e22636"],["blue","#3d8bff"],["sky","#2dd4e0"],["violet","#a78bfa"],["pink","#f472b6"],["orange","#ff6b1a"]];
@@ -191,7 +190,6 @@ footer a{text-decoration:underline}
   }, 1400);
   var free = document.getElementById("free");
   FREE.forEach(function(f){ free.appendChild(card(f[0], "faces/builtin/" + f[0] + ".png", f[1 + L], T.tagFree[L], false)); });
-  BUNDLE.forEach(function(f){ document.getElementById("paid").appendChild(card(f[0], "faces/builtin/" + f[0] + ".png", f[1 + L], T.tagPaid[L], true)); });
 
   /* 추가 판(하나씩만 판매): 앱이 읽는 목록과 같은 파일이라 사이트에 판을 올리면 여기에도 바로 보인다 */
   var paid = document.getElementById("paid");
