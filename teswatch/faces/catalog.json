@@ -17,10 +17,10 @@
   },
   {
    "id": "retro",
-   "ver": 5,
+   "ver": 6,
    "apk": "retro.apk",
-   "sha256": "f4f2569aa3609c5166e849d9b27572e7a3d4109a2925512de753f6c72385f4a8",
-   "token": "2VWec4105fhSQqxWEeftZBvd2x+uqaK3jXqGBVKuZAg=:MS4wLjA=",
+   "sha256": "05358e31e0822a073c43eb6fd3fbf7153e4562a2d9596ff85af46877157fcd89",
+   "token": "PqCrD6KNJX9IecN+XxXxIBYxl4Std8Xc9XvCrofPawU=:MS4wLjA=",
    "thumb": "retro.png",
    "product": "teswatch_face_retro",
    "name": {
@@ -73,10 +73,10 @@
   },
   {
    "id": "dark",
-   "ver": 2,
+   "ver": 3,
    "apk": "dark.apk",
-   "sha256": "bb0d91115f3b538001c3369e68b219d0e7a60976d2ce05c51811ab85a1ecd4cd",
-   "token": "2dmLXm00uki4BG3qu9LoNXkQjmxgq7WmftUTnWB/BGU=:MS4wLjA=",
+   "sha256": "ccee0421b8c214d16ade3a0bdd4c58457d8fc1c4aeadbf92b2d911ea19194eac",
+   "token": "S0ahB/qQSxcZuAaThoeWuAJ3J5EOWQK+jwVatWtFbJI=:MS4wLjA=",
    "thumb": "dark.png",
    "product": "teswatch_face_dark",
    "name": {
@@ -87,10 +87,10 @@
   },
   {
    "id": "lightb",
-   "ver": 4,
+   "ver": 5,
    "apk": "lightb.apk",
-   "sha256": "f7d4bd2224978e8f87c26d7db75c98cfad94fc467daf42edf77f9a8561895773",
-   "token": "0JKO8acnpMEgLuSyWgkCWhkfbZIIxXSjE0iwEGLn2vg=:MS4wLjA=",
+   "sha256": "a64175299cc379c44b55271bb058b8385d7bda5089d0630eebf4be3afe8ad20a",
+   "token": "sMP2j39mhp+A3E7xK+f7p/aBknBRZ0PmMmN8Fk8WSVo=:MS4wLjA=",
    "thumb": "lightb.png",
    "product": "teswatch_face_lightb",
    "name": {
@@ -101,10 +101,10 @@
   },
   {
    "id": "darkb",
-   "ver": 3,
+   "ver": 4,
    "apk": "darkb.apk",
-   "sha256": "cc1e9792ced2db5d4f437a37f13aa2d9d62b571eb9adede0f0e66cd067896517",
-   "token": "bxuWV6jDAmcrr9WBuK8daODTmSadzthH9un8OPzPr6U=:MS4wLjA=",
+   "sha256": "1b0e13cb51ff6e6d37fd80fb395c49539727f5bc0d510ef1f4b1bb3a6f6730f8",
+   "token": "WFpS2jC2/U5n/4cNaBwNX2mqZ01Xj+0KfcmgHPSFaGg=:MS4wLjA=",
    "thumb": "darkb.png",
    "product": "teswatch_face_darkb",
    "name": {
