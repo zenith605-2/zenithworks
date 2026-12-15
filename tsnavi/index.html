@@ -864,10 +864,13 @@ var zoff=0,manZT=0,zCur=16.5,zLastT=0,mapReady=false,map=null,mapOn=LS.getItem('
 function setMap(on){mapOn=on;document.body.classList.toggle('nomap',!on);LS.setItem('mapOff',on?'0':'1');if(on&&!map&&!TMM)initMap();setTimeout(mapResize,50)}
 function setZ(d){zoff=Math.max(-6,Math.min(3,zoff+d));manZT=Date.now()}
 /* 자동 축척: 빠를수록 넓게, 회전 300m 안이면 가깝게. 손으로 바꾸면 8초 유지 뒤 움직일 때 천천히 자동으로 돌아감 */
-function autoZoom(kmh){var z=kmh<15?17:kmh<35?16.6:kmh<55?16.1:kmh<75?15.6:kmh<95?15.1:14.6;if(NAV&&NAV.nextD!=null&&NAV.nextD<300&&kmh<75)z=Math.max(z,16.6);return z}
+var AZB=0,AZK=[15,35,55,75,95],AZZ=[17,16.6,16.1,15.6,15.1,14.6];
+function autoZoom(kmh){while(AZB<5&&kmh>=AZK[AZB]+4)AZB++;while(AZB>0&&kmh<AZK[AZB-1]-4)AZB--;var z=AZZ[AZB]; /* 12/15 사용자 '확대·축소될 때 버벅': 경계 속도(35 등) 근처에서 오르내리면 줌이 계속 들락날락 → 경계 ±4km/h 여유 */if(NAV&&NAV.nextD!=null&&NAV.nextD<300&&kmh<75)z=Math.max(z,16.6);return z}
 function zoomNow(kmh,now){var dt=zLastT?Math.min(0.2,(now-zLastT)/1000):0;zLastT=now;
   if(v>3&&now-manZT>8000&&zoff!==0){zoff*=Math.pow(0.5,dt/1.5);if(Math.abs(zoff)<0.03)zoff=0}
-  var tz=autoZoom(kmh);zCur+=(tz-zCur)*Math.min(1,dt*0.8);return zCur+zoff}
+  var tz=autoZoom(kmh);zCur+=(tz-zCur)*Math.min(1,dt*0.8);return zCur+zOffNow(now)}
+/* 12/15 사용자 '확대·축소될 때 버벅': +/− 버튼·휠은 0.5 단계로 한 번에 툭 바뀜 → 0.15초에 걸쳐 따라감 (핀치는 손가락 그대로) */
+var zS=0,zST=0;function zOffNow(now){var dt=zST?Math.min(0.2,(now-zST)/1000):0;zST=now;if(pinch0||Math.abs(zoff-zS)<0.005)zS=zoff;else zS+=(zoff-zS)*(1-Math.exp(-dt/0.15));return zS}
 /* 두 손가락 핀치로 확대·축소 (지도는 계속 내 위치를 따라감) */
 var PT={},pinch0=null;
 function ptAng(){var k=Object.keys(PT);if(k.length<2)return 0;var a=PT[k[0]],b=PT[k[1]];return Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI}
@@ -992,8 +995,9 @@ function tmGetZoom(){try{return TMM._data.vsmMap.getCamera().getZoom()}catch(e){
 function tmFollow(la,lo,b,z){z+=TMZ;var pt=VIEW==='3d'?50:0; /* 11/27 실차 '멈춘 듯'(16:52 터널): 지도가 수도권 전체로 줌아웃된 채 남음 — 우리는 줌이 바뀔 때만 다시 맞춰서 바깥에서 바뀐 줌을 못 고침 → 2초마다 실제 줌을 확인해 어긋나면 다시 맞춤 */if(tmZ!=null&&Date.now()-(window._tzC||0)>2000){window._tzC=Date.now();try{var rz=tmGetZoom();if(rz!=null&&Math.abs(rz-tmZ)>0.4){if(LOGON)lg(['zfix',Date.now(),+rz.toFixed(1),+tmZ.toFixed(1)]);tmZ=tmB=tmMppZ=null}}catch(e){}}
   if(tmP!==pt){try{TMM.setPitch(pt)}catch(e){}tmP=pt;tmMppZ=null}
   if(tmZ==null||Math.abs(z-tmZ)>0.01){tmZoom(z);tmZ=z}
-  if(tmB==null||Math.abs(adiff(tmB,b))>0.3){TMM.setBearing(b);tmB=b;if(VIEW==='3d')tmMppZ=null}
-  if(tmMppZ==null||Math.abs(tmMppZ-z)>0.05){TMM.setCenter(LL(la,lo));var a=mapPx(la,lo),c=move(la,lo,b,60),q=mapPx(c[0],c[1]),dp=Math.sqrt((a.x-q.x)*(a.x-q.x)+(a.y-q.y)*(a.y-q.y));if(dp>1){tmMpp=60/dp;tmMppZ=z}}
+  if(tmB==null||Math.abs(adiff(tmB,b))>0.3){TMM.setBearing(b);tmB=b}
+  if(tmMppZ!=null&&Math.abs(tmMppZ-z)>0.05){tmMpp*=Math.pow(2,tmMppZ-z);tmMppZ=z} /* 12/15 사용자 '확대·축소될 때 버벅': 줌이 바뀌는 매 프레임 중심을 두 번 옮겨 화면 거리를 쟀음 → 한 번 잰 값을 줌 차이(2배씩)로 계산. 진행 방향이 화면 위라 회전해도 같음 */
+  if(tmMppZ==null){TMM.setCenter(LL(la,lo));var a=mapPx(la,lo),c=move(la,lo,b,60),q=mapPx(c[0],c[1]),dp=Math.sqrt((a.x-q.x)*(a.x-q.x)+(a.y-q.y)*(a.y-q.y));if(dp>1){tmMpp=60/dp;tmMppZ=z}}
   var H=$('map').clientHeight,ah=move(la,lo,b,0.18*H*tmMpp);TMM.setCenter(LL(ah[0],ah[1]))}
 function tmSetIcons(f){var keep={};f.forEach(function(ft){var c=ft.geometry.coordinates,k=ft.properties.ic+'@'+c[1].toFixed(5)+','+c[0].toFixed(5);keep[k]=1;if(tmIcons[k])return;var ic=tmIcon(ft.properties.ic);if(!ic)return;var sc=/^(lim|sig)/.test(ft.properties.ic)?0.62:0.7;
     try{tmIcons[k]=new Tmapv3.Marker({position:LL(c[1],c[0]),icon:ic.url,iconSize:new Tmapv3.Size(Math.round(ic.w*sc),Math.round(ic.h*sc)),anchor:'center',map:TMM})}catch(e){}});
@@ -2004,7 +2008,7 @@ function tickBody(){
     DSP.h=mhp==null?null:DSP.h==null?mhp:(DSP.h+adiff(DSP.h,mhp)*sah+360)%360;DSP.t=now}
   mla=DSP.la;mlo=DSP.lo;mh=DSP.h;
   if(FREE&&Date.now()-FREE>12000&&!Object.keys(PT).length)setFree(false);
-  if(FREE&&mapReady&&mapOn){var fz=zCur+zoff;if(TMM){if(tmZ==null||Math.abs(fz-tmZ)>0.01){tmZoom(fz);tmZ=fz}}else if(map){map.setZoom(fz);var fq=map.project([mlo,mla]);$('carMk').style.left=fq.x+'px';$('carMk').style.top=fq.y+'px'}}
+  if(FREE&&mapReady&&mapOn){var fz=zCur+zOffNow(now);if(TMM){if(tmZ==null||Math.abs(fz-tmZ)>0.01){tmZoom(fz);tmZ=fz}}else if(map){map.setZoom(fz);var fq=map.project([mlo,mla]);$('carMk').style.left=fq.x+'px';$('carMk').style.top=fq.y+'px'}}
   if(mapReady&&mapOn&&!PREV&&!FREE&&TMM){tmFollow(mla,mlo,(mh==null||!CFG.rot)?0:mh,zoomNow(kmh,now));updCamSrc(la,lo,head)}
   if(mapReady&&mapOn&&TMM){var cq=mapPx(mla,mlo);$('carMk').style.left=cq.x+'px';$('carMk').style.top=cq.y+'px'}
   if(mapReady&&mapOn&&!TMM&&!PREV&&!FREE){var mH=$('map').clientHeight;map.jumpTo({center:[mlo,mla],bearing:(mh==null||!CFG.rot)?0:mh,zoom:zoomNow(kmh,now),pitch:VIEW==='3d'?50:0,padding:{top:mH*0.36,bottom:0,left:0,right:0}});updCamSrc(la,lo,head);
@@ -2013,7 +2017,7 @@ function tickBody(){
   try{limNow(la,lo,kmh,now)}catch(e){}var nv=navTick(la,lo,kmh,now);
   if(nv){var eta=new Date(now+nv.rt*1000),h=eta.getHours();var mins=Math.round(nv.rt/60),rtT=mins>=60?Math.floor(mins/60)+'시간 '+(mins%60)+'분':mins+'분';$('bInfo').innerHTML='<span>'+(h<12?'오전':'오후')+' <b>'+String(h%12||12).padStart(2,'0')+':'+String(eta.getMinutes()).padStart(2,'0')+'</b></span><span><b>'+bigD(nv.remain).replace('<small>','</b><span>').replace('</small>','</span>')+'</span><span>'+rtT+' 남음</span><span class="gray">'+NAV.dest.name.replace(/</g,'')+'</span>'}
   else if(!NAV){var d0=new Date(),h0=d0.getHours();var DN=['일','월','화','수','목','금','토'];var tH='<span class="bsearch"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15 15l5 5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>어디로 갈까요?</span><span class="gray">'+(d0.getMonth()+1)+'월 '+d0.getDate()+'일 ('+DN[d0.getDay()]+')</span><span>'+(h0<12?'오전':'오후')+' <b>'+String(h0%12||12).padStart(2,'0')+':'+String(d0.getMinutes()).padStart(2,'0')+'</b></span>';if(bInfoH!==tH){bInfoH=tH;$('bInfo').innerHTML=tH}}
-  var over=false,zone=false,alertD=target?alertFor(target.c[2]):alertFor(0);
+  var over=false,zone=false,alertD=target?alertFor(target.c[2]):alertFor(0);if(!(NAV&&NAV.cams&&!(NAV.offD>20)))alertD=Math.min(alertD,Math.max(150,v*30)); /* 12/15 주행 기록 재생: 안내 없이 천천히(주차장·골목) 갈 때 250m 앞 30 카메라를 울렸는데 대부분 그 전에 꺾음 → 안내 없을 땐 30초 안에 닿을 거리(최소 150m)부터 경고 */
   if(head!=null&&v>1.5&&CAMS.length){
     try{rnLoad(la,lo);rnStep(la,lo,head,now,lastAcc)}catch(e){RN.H=[]}
     var t=findAhead(la,lo,head);
