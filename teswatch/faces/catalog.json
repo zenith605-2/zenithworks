@@ -3,10 +3,10 @@
  "faces": [
   {
    "id": "tactical",
-   "ver": 4,
+   "ver": 5,
    "apk": "tactical.apk",
-   "sha256": "421998a6e58972fe677bf12d3ed772aadb162bb6ac5317955854d692d82ee6cd",
-   "token": "do0oP/u9e/booHleTJ5bxoMwsiKKho3zBiIGiYN7mJg=:MS4wLjA=",
+   "sha256": "7454d10af6d553727eaadd0de536be57a37a693924b535b0088df47e4c04f52d",
+   "token": "T9lrWiwUkbinWe19Zao7Al+rgQYpDV+n1TfoifgZK7U=:MS4wLjA=",
    "thumb": "tactical.png",
    "product": "teswatch_face_tactical",
    "name": {
@@ -17,10 +17,10 @@
   },
   {
    "id": "retro",
-   "ver": 6,
+   "ver": 7,
    "apk": "retro.apk",
-   "sha256": "05358e31e0822a073c43eb6fd3fbf7153e4562a2d9596ff85af46877157fcd89",
-   "token": "PqCrD6KNJX9IecN+XxXxIBYxl4Std8Xc9XvCrofPawU=:MS4wLjA=",
+   "sha256": "7ebbfeb85f32383eb893c3e47494f3c4340ba05f65ba3b401f94f326a08714c1",
+   "token": "Vfh5zP5VSd3EZbbVu/IUGj6nAo4XkuepRQ0QZaJ0OBA=:MS4wLjA=",
    "thumb": "retro.png",
    "product": "teswatch_face_retro",
    "name": {
@@ -31,10 +31,10 @@
   },
   {
    "id": "dash",
-   "ver": 3,
+   "ver": 4,
    "apk": "dash.apk",
-   "sha256": "6661be0c26446a1e33cadd546813e6dd4f4caf542ffbc88a1be043ca73f3a285",
-   "token": "/lqgeNEqQ8d0dBrVQFmrlAYg5Jl/uXSq050wElnd7Ag=:MS4wLjA=",
+   "sha256": "de80a1dd38619c3811886e685dd33b42a2bdf02a0c7c317fc4f84b5f23355b09",
+   "token": "eKl21JtkLolSfdSGgX4w02eCcRw9OyFDt5oy2TKGLd8=:MS4wLjA=",
    "thumb": "dash.png",
    "product": "teswatch_face_dash",
    "name": {
@@ -45,10 +45,10 @@
   },
   {
    "id": "charge",
-   "ver": 4,
+   "ver": 5,
    "apk": "charge.apk",
-   "sha256": "a655d63b59adfff2b0dbcab25b8002c3fe03e124c3a9c8b1a112ecc397be359d",
-   "token": "0MG/KJhMuPxX/IuCa6ICTq/a8mvIETUML52HXkcWf/Q=:MS4wLjA=",
+   "sha256": "be6e85118d25ae0e9c57cd0d2540712883d6d9a969036e7e7c48607f20bfca58",
+   "token": "xpPEA2NM4jbbYV/xgniiEF9BkB9+Q1yN5AiQglSZ6Ys=:MS4wLjA=",
    "thumb": "charge.png",
    "product": "teswatch_face_charge",
    "name": {
@@ -59,10 +59,10 @@
   },
   {
    "id": "grid",
-   "ver": 5,
+   "ver": 6,
    "apk": "grid.apk",
-   "sha256": "49e06f7b96c866eca2f2931831c5db901d15cfdd9286c0685912752c2c104593",
-   "token": "ewjqGt+nMuUgU2Cjx3oBAWgQGfGsDLQv8iw5En4Vids=:MS4wLjA=",
+   "sha256": "30b7926956d1e42dcb0d22989baab18e71c30ec52940056d77159ecc7db0c23b",
+   "token": "FFlAjbC5eTnnB/xiQOzXOMJU2lHjtfXzIsF8BfMD0yU=:MS4wLjA=",
    "thumb": "grid.png",
    "product": "teswatch_face_grid",
    "name": {
@@ -72,53 +72,25 @@
    "minApp": 7
   },
   {
-   "id": "dark",
-   "ver": 3,
-   "apk": "dark.apk",
-   "sha256": "ccee0421b8c214d16ade3a0bdd4c58457d8fc1c4aeadbf92b2d911ea19194eac",
-   "token": "S0ahB/qQSxcZuAaThoeWuAJ3J5EOWQK+jwVatWtFbJI=:MS4wLjA=",
-   "thumb": "dark.png",
-   "product": "teswatch_face_dark",
-   "name": {
-    "en": "Dark",
-    "ko": "다크"
-   },
-   "minApp": 32
-  },
-  {
    "id": "lightb",
-   "ver": 5,
+   "ver": 6,
    "apk": "lightb.apk",
-   "sha256": "a64175299cc379c44b55271bb058b8385d7bda5089d0630eebf4be3afe8ad20a",
-   "token": "sMP2j39mhp+A3E7xK+f7p/aBknBRZ0PmMmN8Fk8WSVo=:MS4wLjA=",
+   "sha256": "f6aa30a50da13e6833bf4f9831d15abf9f85f6ac321ea1ac7ef4f2829331258e",
+   "token": "S6DA5QhF+mELauRpbr7RU4zM5961yKq3eG9s6lFs/Vw=:MS4wLjA=",
    "thumb": "lightb.png",
    "product": "teswatch_face_lightb",
    "name": {
-    "en": "Light B",
-    "ko": "라이트 B"
-   },
-   "minApp": 32
-  },
-  {
-   "id": "darkb",
-   "ver": 4,
-   "apk": "darkb.apk",
-   "sha256": "1b0e13cb51ff6e6d37fd80fb395c49539727f5bc0d510ef1f4b1bb3a6f6730f8",
-   "token": "WFpS2jC2/U5n/4cNaBwNX2mqZ01Xj+0KfcmgHPSFaGg=:MS4wLjA=",
-   "thumb": "darkb.png",
-   "product": "teswatch_face_darkb",
-   "name": {
-    "en": "Dark B",
-    "ko": "다크 B"
+    "en": "Light & Dark B",
+    "ko": "라이트·다크 B"
    },
    "minApp": 32
   },
   {
    "id": "terminal",
-   "ver": 3,
+   "ver": 4,
    "apk": "terminal.apk",
-   "sha256": "c918b72ce4a18f761e9c5fbd73eccf1020ae93e9fbe8b2597f25bf4999cf0dc4",
-   "token": "fWPFa/BLkk96EjdUgUrvO5ye1tsZWXUh5T5GjJ37+dI=:MS4wLjA=",
+   "sha256": "3cba46f48117d6c3f35d2984224b2b35fa1a999bd224fc4d9e018d4725a74bbe",
+   "token": "c/lNGhTvokGchR/ttHiJYP6rxp+/qsuWPfyczuiVCpo=:MS4wLjA=",
    "thumb": "terminal.png",
    "product": "teswatch_face_terminal",
    "name": {
