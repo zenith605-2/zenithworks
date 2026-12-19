@@ -1917,9 +1917,9 @@ function rnLoad(la,lo){var ks={},ok=1,now=Date.now();[-.011,0,.011].forEach(func
   for(var k in ks){if(RN.T[k]===2)continue;ok=0;if(RN.T[k]&&now-RN.T[k]<20000)continue;RN.T[k]=now;rnGet(k,RN.gen)}RN.ok=ok}
 function rnGet(k,g){fetch(DATA+'road/'+k+'.json?v=1').then(function(r){if(r.status===404)return[];if(!r.ok)throw 0;return r.json()}).then(function(a){if(g!==RN.gen)return;rnAdd(a);RN.T[k]=2;RN.H.length&&(RN.P=null,RN.C={})}).catch(function(){})}
 function findAhead(la,lo,h){
-  var c0=Math.floor(la*100),c1=Math.floor(lo*100),best=null,RC=!!(NAV&&NAV.cams&&!(NAV.offD>20)); /* 11/25 실차: 경로를 벗어난 동안(다시 찾기 전후)엔 경로 위 카메라만 보던 탓에 바로 앞 아이나비 60 카메라를 놓침 → 벗어나 있으면 안내 없을 때처럼 찾음 */
+  var c0=Math.floor(la*100),c1=Math.floor(lo*100),best=null,RC=!!(NAV&&NAV.cams&&!(NAV.offD>20));var MAXD=RC?2100:hwNow(la,lo)?1000:600; /* 11/25 실차: 경로를 벗어난 동안(다시 찾기 전후)엔 경로 위 카메라만 보던 탓에 바로 앞 아이나비 60 카메라를 놓침 → 벗어나 있으면 안내 없을 때처럼 찾음 */
   for(var a=-1;a<=1;a++)for(var b=-1;b<=1;b++){var ids=GRID[(c0+a)+'_'+(c1+b)];if(!ids)continue;
-    for(var j=0;j<ids.length;j++){var id=ids[j],c=CAMS[id];if(passed[id])continue;var d=dist(la,lo,c[0],c[1]);if(d>(RC?2100:1000)||d<5)continue; /* 안내 없을 땐 1km 까지만: 직선 앞 먼 카메라는 다른 길일 때가 많음 */
+    for(var j=0;j<ids.length;j++){var id=ids[j],c=CAMS[id];if(passed[id])continue;var d=dist(la,lo,c[0],c[1]);if(d<5||(d>MAXD&&!(MAXD===600&&d<=1000&&c[7]!=null&&c[7]>=0&&Math.abs(adiff(h,c[7]))<30)))continue; /* 단속 방향이 내 방향과 30° 안이면 시내도 1km (재생 시험: 굽은 길 50 카메라를 600m 에서 처음 잡았다가 놓침) */ /* 안내 없을 땐 1km 까지만: 직선 앞 먼 카메라는 다른 길일 때가 많음. 12/19 네이버 비교: 시내(고속도로 아님)는 600m 까지 — 958m 앞 옆길 어린이 30 이 뜸, 네이버는 시내에서 500~660m 부터 */
       if(RC){var cs=NAV.cams[id];if(cs==null||cs<NAV.s-10)continue}
       if(c[7]!=null&&c[7]>=0&&Math.abs(adiff(h,c[7]))>=60)continue;if(!dsOk(h,c,60))continue; /* 단속 방향이 반대인 카메라 (11/21 재생 시험: 안내 없을 때 성남대로 반대편 경고) */
       /* 굽은 길: 단속 방향이 내 방향과 맞거나(45° 안), 고속도로 카메라(80+)를 시속 60 넘게 달릴 땐 정면 30°·좌우 거리의 35%까지 (11/21 재생 시험: 고속도로 커브에서 100 카메라를 200m 앞에서야 잡음) */
@@ -2102,7 +2102,7 @@ function fastDraw(){if(!STALL&&FPS>=20){clearInterval(FASTIV);FASTIV=0;return}if
 function tmForce(){if(!TMM||TMFN==='-')return;var vm=TMM._data&&TMM._data.vsmMap;if(!vm)return;if(!TMFN){var m=/=null,this\.(\w+)\(\)\}/.exec(String(Object.getPrototypeOf(vm).requestRepaint||''));TMFN=m&&typeof vm[m[1]]==='function'?m[1]:'-';lg(['tmforce',Date.now(),TMFN])}if(TMFN!=='-')vm[TMFN]()}
 function keepAlive(src){var n=Date.now();
   /* 차가 잠들었다 깨면(10분 넘게 멈춤) 페이지를 새로 연다: 어제 열어 둔 화면이 옛 코드·끊긴 연결로 남던 문제 (11/22). 안내 중이면 navResume 이 이어 감 */
-  if(n-KAL>600000&&!(window._rl)&&v<1){window._rl=1;try{saveResume()}catch(e){}location.reload();return}KAL=n;
+  if(n-KAL>600000)window._rlp=1;if(window._rlp&&!(window._rl)&&v<1&&(n-KAL>600000||ccStill())){window._rl=1;try{saveResume()}catch(e){}location.reload();return}KAL=n; /* 12/19 실차: 깨어난 첫 순간 이미 달리고 있으면 새로 열기를 건너뛰고 다시 안 봐서 12/17 화면이 이틀 남음 → 깨어난 걸 기억해 두고 다음에 멈출 때(3초) 새로 연다 */
   /* 소리: 깨어난 뒤 멈춘 오디오를 다시 켜 본다(전에 누른 적 있으면 됨), 안 되면 '화면을 한 번 누르면' 표시 */
   if(n-AUT>5000){AUT=n;try{if(ac&&ac.state!=='running'){ac.resume();lg(['au',n,ac.state])}show('snd',!ac||ac.state!=='running')}catch(e){}}
   if(n-(window._fpsT||0)>=1000){FPS=Math.round(FPSN*1000/Math.max(1,n-(window._fpsT||n-1000)));FPSN=0;window._fpsT=n;if(LOGON&&n%10000<1100)lg(['fps',n,FPS,FASTIV?1:0]);
