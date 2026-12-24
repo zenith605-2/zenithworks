@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TesWatch: 테슬라 워치 키·워치페이스 (Wear OS)</title>
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-<meta name="description" content="갤럭시 워치·Wear OS 워치를 테슬라 블루투스 키로. 로그인·인터넷 없이 문 열고 프렁크 열고 출발, 차 배터리·주행거리가 보이는 워치페이스. Tesla watch key and watch faces for Wear OS.">
+<meta name="description" content="갤럭시 워치·Wear OS 워치를 테슬라 블루투스 키로. 테슬라 로그인 없이 문 열고 프렁크 열고 출발, 차 배터리·주행거리가 보이는 워치페이스. Tesla watch key and watch faces for Wear OS.">
 <link rel="canonical" href="https://zenithworks.app/teswatch/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://zenithworks.app/teswatch/">
 <meta property="og:title" content="TesWatch: 테슬라 워치 키·워치페이스">
-<meta property="og:description" content="워치만으로 문 열고 프렁크 열고 출발. 로그인도 인터넷도 필요 없습니다.">
+<meta property="og:description" content="워치만으로 문 열고 프렁크 열고 출발. 테슬라 로그인이 필요 없습니다.">
 <meta property="og:image" content="https://zenithworks.app/teswatch/faces/builtin/car.png">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"MobileApplication","name":"TesWatch: Key & Face for Tesla","operatingSystem":"Wear OS","applicationCategory":"UtilitiesApplication","url":"https://zenithworks.app/teswatch/","installUrl":"https://play.google.com/store/apps/details?id=app.zenith.teswatch","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"author":{"@type":"Organization","name":"Zenith.Studio","url":"https://zenithworks.app"}}</script>
@@ -56,8 +56,6 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;heigh
 .face:hover .dial,.face:focus-visible .dial{transform:translateY(-3px)}
 .face:focus-visible{outline:none}.face:focus-visible .dial{box-shadow:0 0 0 5px var(--acc),0 10px 26px #0008}
 .name{font-weight:700;font-size:14px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-.tag{font-size:12px;color:var(--sub);margin-top:-8px;white-space:nowrap}
-.tag.paid{color:var(--acc);font-weight:700}
 
 .view{position:fixed;inset:0;z-index:9;display:none;place-items:center;background:#000c;padding:16px}
 .view.on{display:grid}
@@ -90,17 +88,8 @@ footer a{text-decoration:underline}
     <p data-t="lead">차 배터리·주행거리를 보여 주는 워치페이스</p>
   </section>
 
-  <div class="tabs" role="group">
-    <button data-f="all" aria-pressed="true" data-t="all">전체</button>
-    <button data-f="free" aria-pressed="false" data-t="free">무료</button>
-    <button data-f="paid" aria-pressed="false" data-t="paid">유료</button>
-  </div>
-
-  <div class="group" data-g="free"><h2 data-t="freeH">무료</h2><span data-t="freeS">8종 무료</span></div>
-  <div class="grid" id="free" data-g="free"></div>
-
-  <div class="group" data-g="paid"><h2 data-t="paidH">유료</h2><span data-t="paidS">하나씩 ₩1,900</span></div>
-  <div class="grid" id="paid" data-g="paid"></div>
+  <div class="group"><h2 data-t="facesH">워치페이스</h2><span id="count" data-t="facesS">모두 무료</span></div>
+  <div class="grid" id="free"></div>
 
   <section class="how">
     <h2 data-t="howH">넣는 방법</h2>
@@ -128,13 +117,11 @@ footer a{text-decoration:underline}
   var T = {
     play:["Google Play","Google Play"], title:["테슬라를 손목 위에","Your Tesla on your wrist"],
     lead:["차 배터리·주행거리를 보여 주는 워치페이스","Watch faces that show battery and range"],
-    all:["전체","All"], free:["무료","Free"], paid:["유료","Paid"],
-    freeH:["무료","Free"], freeS:["8종 무료","8 faces free"],
-    paidH:["유료","Paid"], paidS:["하나씩 ₩1,900","$1.49 each"],
+    facesH:["워치페이스","Watch faces"], facesS:["모두 무료","All free"],
     howH:["넣는 방법","How to add"], how1:["워치에서 TesWatch 설치","Install TesWatch on your watch"],
     how2:["앱 메뉴 → 워치페이스","Open the app → Watch faces"], how3:["원하는 판을 눌러 바로 적용","Tap a face to apply it"],
     note:["Tesla와 관련 없는 개인 개발 앱입니다.","Independent app, not affiliated with Tesla."], privacy:["개인정보처리방침","Privacy policy"],
-    tagFree:["무료","Free"], tagPaid:["₩1,900","$1.49"]
+    countS:["%d종 모두 무료","All %d faces free"]
   };
   var L = en ? 1 : 0;
   if (en) document.documentElement.lang = "en";
@@ -169,19 +156,17 @@ footer a{text-decoration:underline}
     imgs.forEach(function(im, j){ im.classList.toggle("on", j === k); });
     ds.forEach(function(d, j){ d.classList.toggle("on", j === k); });
   }
-  function card(id, fallback, name, tag, paid){
+  function card(id, fallback, name){
     var b = document.createElement("button");
     b.className = "face"; b.type = "button";
     b.appendChild(dial(id, name, fallback));
     var n = document.createElement("div"); n.className = "name"; n.textContent = name; b.appendChild(n);
     if (!SINGLE[id]) b.appendChild(dots());
-    var t = document.createElement("div"); t.className = "tag" + (paid ? " paid" : ""); t.textContent = tag; b.appendChild(t);
     b.onclick = function(){
       var box = document.getElementById("vbox"); box.innerHTML = "";
       box.appendChild(dial(id, name, fallback));
       var vn = document.createElement("div"); vn.className = "name"; vn.textContent = name; box.appendChild(vn);
       if (!SINGLE[id]) box.appendChild(dots(function(k){ vk = k; show(box, k); }));
-      var vt = document.createElement("div"); vt.className = "tag" + (paid ? " paid" : ""); vt.textContent = tag; box.appendChild(vt);
       vk = 0; view.classList.add("on");
     };
     cards.push(b);
@@ -193,31 +178,25 @@ footer a{text-decoration:underline}
     k = (k + 1) % COLORS.length;
     cards.forEach(function(c){ if (c.querySelectorAll(".dial img").length > 1) show(c, k); });
   }, 1400);
-  var SITE_FREE = {charge:1, grid:1, retro:1};   // 사이트 판 중 무료(12/13, 앱 Pro.FREE 와 같게)
+  /* 12/18 사용자 "다 그냥 무료로": 앱 판매를 껐다(Pro.SELLING=false) → 사이트도 판매 칸 없이 한 목록 */
   var free = document.getElementById("free");
-  FREE.forEach(function(f){ free.appendChild(card(f[0], "faces/builtin/" + f[0] + ".png", f[1 + L], T.tagFree[L], false)); });
+  function count(){ document.getElementById("count").textContent = T.countS[L].replace("%d", cards.length); }
+  FREE.forEach(function(f){ free.appendChild(card(f[0], "faces/builtin/" + f[0] + ".png", f[1 + L])); });
+  count();
 
-  /* 추가 판(하나씩만 판매): 앱이 읽는 목록과 같은 파일이라 사이트에 판을 올리면 여기에도 바로 보인다 */
-  var paid = document.getElementById("paid");
+  /* 추가 판: 앱이 읽는 목록과 같은 파일이라 사이트에 판을 올리면 여기에도 바로 보인다 */
   fetch("faces/catalog.json", {cache:"no-cache"}).then(function(r){ return r.json(); }).then(function(c){
     (c.faces || []).forEach(function(f){
       var n = (f.name && (f.name[en ? "en" : "ko"] || f.name.en)) || f.id;
-      if (SITE_FREE[f.id]) free.appendChild(card(f.id, "faces/" + f.thumb, n, T.tagFree[L], false));   // 무료 사이트 판은 무료 칸에
-      else paid.appendChild(card(f.id, "faces/" + f.thumb, n, T.tagPaid[L], true));
+      free.appendChild(card(f.id, "faces/" + f.thumb, n));
     });
+    count();
   }).catch(function(){});
 
   document.getElementById("close").onclick = function(){ view.classList.remove("on"); };
   view.onclick = function(e){ if (e.target === view) view.classList.remove("on"); };
   document.addEventListener("keydown", function(e){ if (e.key === "Escape") view.classList.remove("on"); });
 
-  document.querySelectorAll(".tabs button").forEach(function(btn){
-    btn.onclick = function(){
-      document.querySelectorAll(".tabs button").forEach(function(x){ x.setAttribute("aria-pressed", x === btn); });
-      var f = btn.dataset.f;
-      document.querySelectorAll("[data-g]").forEach(function(g){ g.style.display = (f === "all" || g.dataset.g === f) ? "" : "none"; });
-    };
-  });
 })();
 </script>
 </body>
