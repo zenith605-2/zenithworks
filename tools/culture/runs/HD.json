@@ -1,22 +1,22 @@
 {
- "run_at": "2026-12-24 10:53",
- "ok_at": "2026-12-24 07:10",
- "counts": {},
- "errors": {
-  "HD-210": "ConnectTimeout: HTTPSConnectionPool(host='www.ehyundai.com', port=443): Max retries exceeded with url: /newCulture/CT/CT010100_L.do (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.ehyundai.com', port=443) at 0x7f79200a5b20>, 'Connection to www.ehyundai.com timed out. (connect timeout=20)')",
-  "HD-220": "ConnectTimeout: HTTPSConnectionPool(host='www.ehyundai.com', port=443): Max retries exceeded with url: /newCulture/CT/CT010100_L.do?page=1&stCd=220&keyword=&pageSize=1000&orderGubn=status&detailSearch=0&promCrsKind=all (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.ehyundai.com', port=443",
-  "HD-240": "ConnectTimeout: HTTPSConnectionPool(host='www.ehyundai.com', port=443): Max retries exceeded with url: /newCulture/CT/CT010100_L.do?page=1&stCd=240&keyword=&pageSize=1000&orderGubn=status&detailSearch=0&promCrsKind=all (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.ehyundai.com', port=443",
-  "HD-260": "ConnectTimeout: HTTPSConnectionPool(host='www.ehyundai.com', port=443): Max retries exceeded with url: /newCulture/CT/CT010100_L.do?page=1&stCd=260&keyword=&pageSize=1000&orderGubn=status&detailSearch=0&promCrsKind=all (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.ehyundai.com', port=443",
-  "HD-270": "ConnectTimeout: HTTPSConnectionPool(host='www.ehyundai.com', port=443): Max retries exceeded with url: /newCulture/CT/CT010100_L.do?page=1&stCd=270&keyword=&pageSize=1000&orderGubn=status&detailSearch=0&promCrsKind=all (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.ehyundai.com', port=443",
-  "HD-290": "ConnectTimeout: HTTPSConnectionPool(host='www.ehyundai.com', port=443): Max retries exceeded with url: /newCulture/CT/CT010100_L.do?page=1&stCd=290&keyword=&pageSize=1000&orderGubn=status&detailSearch=0&promCrsKind=all (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.ehyundai.com', port=443",
-  "HD-400": "ConnectTimeout: HTTPSConnectionPool(host='www.ehyundai.com', port=443): Max retries exceeded with url: /newCulture/CT/CT010100_L.do?page=1&stCd=400&keyword=&pageSize=1000&orderGubn=status&detailSearch=0&promCrsKind=all (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.ehyundai.com', port=443",
-  "HD-410": "ConnectTimeout: HTTPSConnectionPool(host='www.ehyundai.com', port=443): Max retries exceeded with url: /newCulture/CT/CT010100_L.do?page=1&stCd=410&keyword=&pageSize=1000&orderGubn=status&detailSearch=0&promCrsKind=all (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.ehyundai.com', port=443",
-  "HD-420": "ConnectTimeout: HTTPSConnectionPool(host='www.ehyundai.com', port=443): Max retries exceeded with url: /newCulture/CT/CT010100_L.do?page=1&stCd=420&keyword=&pageSize=1000&orderGubn=status&detailSearch=0&promCrsKind=all (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.ehyundai.com', port=443",
-  "HD-430": "ConnectTimeout: HTTPSConnectionPool(host='www.ehyundai.com', port=443): Max retries exceeded with url: /newCulture/CT/CT010100_L.do?page=1&stCd=430&keyword=&pageSize=1000&orderGubn=status&detailSearch=0&promCrsKind=all (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.ehyundai.com', port=443",
-  "HD-450": "ConnectTimeout: HTTPSConnectionPool(host='www.ehyundai.com', port=443): Max retries exceeded with url: /newCulture/CT/CT010100_L.do?page=1&stCd=450&keyword=&pageSize=1000&orderGubn=status&detailSearch=0&promCrsKind=all (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.ehyundai.com', port=443",
-  "HD-460": "ConnectTimeout: HTTPSConnectionPool(host='www.ehyundai.com', port=443): Max retries exceeded with url: /newCulture/CT/CT010100_L.do?page=1&stCd=460&keyword=&pageSize=1000&orderGubn=status&detailSearch=0&promCrsKind=all (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.ehyundai.com', port=443",
-  "HD-470": "ConnectTimeout: HTTPSConnectionPool(host='www.ehyundai.com', port=443): Max retries exceeded with url: /newCulture/CT/CT010100_L.do?page=1&stCd=470&keyword=&pageSize=1000&orderGubn=status&detailSearch=0&promCrsKind=all (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.ehyundai.com', port=443",
-  "HD-480": "ConnectTimeout: HTTPSConnectionPool(host='www.ehyundai.com', port=443): Max retries exceeded with url: /newCulture/CT/CT010100_L.do?page=1&stCd=480&keyword=&pageSize=1000&orderGubn=status&detailSearch=0&promCrsKind=all (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.ehyundai.com', port=443",
-  "HD-750": "ConnectTimeout: HTTPSConnectionPool(host='www.ehyundai.com', port=443): Max retries exceeded with url: /newCulture/CT/CT010100_L.do?page=1&stCd=750&keyword=&pageSize=1000&orderGubn=status&detailSearch=0&promCrsKind=all (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.ehyundai.com', port=443"
- }
+ "run_at": "2026-12-25 07:10",
+ "ok_at": "2026-12-25 07:10",
+ "counts": {
+  "HD-210": 189,
+  "HD-220": 432,
+  "HD-240": 465,
+  "HD-260": 661,
+  "HD-270": 458,
+  "HD-290": 358,
+  "HD-400": 632,
+  "HD-410": 439,
+  "HD-420": 572,
+  "HD-430": 495,
+  "HD-450": 875,
+  "HD-460": 649,
+  "HD-470": 429,
+  "HD-480": 710,
+  "HD-750": 410
+ },
+ "errors": {}
 }
