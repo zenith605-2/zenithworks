@@ -2074,6 +2074,7 @@ function tickBody(){
 /* 주행 기록(시험용): 주소에 ?log=1 로 한 번 열면 이 차에서만 켜짐(?log=0 끄기). 위치·추정 상태를 1분마다 중계 서버(비공개 저장소)로 */
 var LOGON=false,LOGB=[],LOGSID=Math.random().toString(36).slice(2,10),LOGT=Date.now(),LOGLS=0;
 var LOGK='';try{var lq=/[?&](?:log|me)=([0-9a-z]+)/i.exec(location.search);if(lq){if(lq[1]==='0'){LS.removeItem('devLog');LS.removeItem('logKey');LS.removeItem('dev')}else if(lq[1].length>=6){LS.setItem('devLog','1');LS.setItem('logKey',lq[1]);LS.setItem('dev','1')}}LOGK=LS.getItem('logKey')||'';LOGON=LS.getItem('devLog')==='1'&&!!LOGK}catch(e){}
+/* 12/26 사용자 "넣어": 하루 한 번 켜짐 신호 → 중계가 하루 방문 기기 수만 셈(무작위 기기 id, IP·위치 안 보냄) */try{if(!/^(localhost|127\.|192\.168\.)/.test(location.hostname)){var hid=LS.getItem('devId');if(!hid){hid=Math.random().toString(36).slice(2,12)+Math.random().toString(36).slice(2,6);LS.setItem('devId',hid)}var hd=new Date(Date.now()+324e5).toISOString().slice(0,10);if(LS.getItem('helloD')!==hd){LS.setItem('helloD',hd);fetch(RELAY+'hello?id='+hid,{headers:LOGK?{'x-log':LOGK}:{}}).catch(function(){})}}}catch(e){}
 var SHARE=false;try{SHARE=LS0.getItem('shareLog')==='1'}catch(e){}if(!LOGON&&SHARE){LOGON=true;LOGK=''}
 /* 이용자 기록(LOGK 없음, 11/22): 출발점·집·회사·즐겨찾기·목적지 500m 안은 빼고, 지금 위치에서 500m 넘게 지나온 기록만 내보낸다(끝 500m 는 안 보냄). 개발용(?log=키)은 그대로 */
 var PEND=[],LP=null,SP0=null;
